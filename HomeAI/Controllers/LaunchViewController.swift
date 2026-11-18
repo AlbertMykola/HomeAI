@@ -13,11 +13,13 @@ final class LaunchViewController: UIViewController {
     private var completionWork: DispatchWorkItem?
 
     required init?(coder: NSCoder) { super.init(coder: coder) }
-    override var preferredStatusBarStyle: UIStatusBarStyle { .darkContent }
+    override var preferredStatusBarStyle: UIStatusBarStyle { .default }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        overrideUserInterfaceStyle = .light
+        // Follows the appearance (light/dark) like LaunchScreen.storyboard, so cold launch has no white flash.
+        view.backgroundColor = DS.Color.background
+        taglineLabel.textColor = DS.Color.textSecondary
         taglineLabel.text = "onboarding_splash_tagline".localized
     }
 
@@ -43,7 +45,7 @@ final class LaunchViewController: UIViewController {
         let railOffset = closedDuo ? -(view.safeAreaInsets.right - view.safeAreaInsets.left) / 2 : 0
         centerXConstraints.forEach { $0.constant = railOffset }
         let wordmark = NSMutableAttributedString(string: "ReHomely", attributes: [
-            .font: layout.font(.semiBold, 38), .kern: layout.value(-0.76), .foregroundColor: UIColor.black
+            .font: layout.font(.semiBold, 38), .kern: layout.value(-0.76), .foregroundColor: DS.Color.textPrimary
         ])
         wordmark.addAttribute(.foregroundColor, value: DS.Color.limeText, range: NSRange(location: 2, length: 6))
         wordmarkLabel.attributedText = wordmark

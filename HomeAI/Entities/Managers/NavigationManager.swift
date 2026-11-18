@@ -64,7 +64,7 @@ final class NavigationManager {
     func setupWindow(with windowScene: UIWindowScene) {
         window = UIWindow(windowScene: windowScene)
         // Behind a cross-dissolving root swap: the app background, not black, so the screen doesn't dim mid-transition.
-        window?.backgroundColor = .systemBackground
+        window?.backgroundColor = DS.Color.background
         #if DEBUG
         if AppQA.enabled {
             window?.overrideUserInterfaceStyle = ProcessInfo.processInfo.arguments.contains("--qa-dark") ? .dark : .light
