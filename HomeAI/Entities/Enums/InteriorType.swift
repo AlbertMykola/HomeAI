@@ -155,7 +155,7 @@ enum ExteriorType: CaseIterable {
 }
 
 enum GardenType: CaseIterable {
-    case noStyle, custom, frontGarden, cozy, minimalist, christmas, tropical, luxary, japaneese, english, mediterranean, bohemian, retro, rockery
+    case noStyle, custom, frontGarden, cozy, minimalist, christmas, tropical, luxary, japaneese, english, mediterranean, bohemian, retro, rockery, modern, cottage
 
     var name: String {
         switch self {
@@ -167,12 +167,14 @@ enum GardenType: CaseIterable {
         case .christmas: "Сhristmas".localized
         case .tropical: "Tropical".localized
         case .luxary: "Luxary".localized
-        case .japaneese: "Japanese".localized
+        case .japaneese: "Japanese Zen".localized
         case .english: "English".localized
         case .mediterranean: "Mediterranean".localized
         case .bohemian: "Bohemian".localized
         case .retro: "Retro".localized
         case .rockery: "Rockery".localized
+        case .modern: "Modern".localized
+        case .cottage: "Cottage".localized
         }
     }
 
@@ -185,12 +187,14 @@ enum GardenType: CaseIterable {
         case .christmas: "Christmas garden"
         case .tropical: "tropical garden"
         case .luxary: "luxury garden"
-        case .japaneese: "Japanese garden"
+        case .japaneese: "Japanese Zen garden"
         case .english: "English garden"
         case .mediterranean: "Mediterranean garden"
         case .bohemian: "bohemian garden"
         case .retro: "retro garden"
         case .rockery: "rock garden"
+        case .modern: "modern landscaped garden (clean geometric paving, raised planters, ornamental grasses, outdoor lounge)"
+        case .cottage: "English cottage garden (flower borders, rose arch, gravel paths, lush informal planting)"
         }
     }
     
@@ -210,6 +214,20 @@ enum GardenType: CaseIterable {
         case .bohemian: "bohemian_garden_style_image"
         case .retro: "retro_garden_style_image"
         case .rockery: "rockery_garden_style_image"
+        case .modern: "xmas_garden_modern.jpg"
+        case .cottage: "xmas_garden_cottage.jpg"
         }
+    }
+
+    /// Garden tile art (Figma A/07 T2, Assets.xcassets/Styles) where it exists, otherwise the catalog image.
+    var toolImage: String {
+        let figma: String?
+        switch self {
+        case .japaneese: figma = "japanese_zen"
+        case .tropical: figma = "tropical"
+        default: figma = nil
+        }
+        if let figma, UIImage(named: "xmas_garden_\(figma)") != nil { return "xmas_garden_\(figma).jpg" }
+        return icon
     }
 }

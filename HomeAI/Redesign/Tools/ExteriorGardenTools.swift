@@ -15,35 +15,33 @@ final class ExteriorToolViewController: ToolStepViewController {
     @IBOutlet private weak var keepSubtitleLabel: UILabel!
     @IBOutlet private weak var keepSwitch: UISwitch!
 
-    /// Every exterior style with its catalog preview; popular ones first.
-    private static let styles: [StyleExteriorType] = {
-        let first: [StyleExteriorType] = [.modern, .contemporary, .scandinavian, .mediterranean, .craftsman, .minimalist]
-        return first + StyleExteriorType.allCases.filter { !first.contains($0) && $0 != .noStyle && $0 != .custom }
-    }()
+    /// Figma A/07 T1: nine facades in a 3-column grid. A preset from elsewhere (Inspiration, Change style) that is
+    /// not among them is appended so it stays selectable.
+    private static let figmaStyles: [StyleExteriorType] = [.christmas, .farmhouse, .scandinavian, .mediterranean,
+                                                            .contemporary, .craftsman, .coastal, .japanese, .colonial]
+    private var styles = ExteriorToolViewController.figmaStyles
     private static let lights = ["natural daylight", "warm golden hour light, low sun", "dusk with warm exterior lighting on"]
 
-    private var selected = 0
+    private var selected = 1   // Farmhouse, as in Figma
     private var light = 1
 
-    override var styleTitleForGeneration: String? { Self.styles[selected].name }
+    override var styleTitleForGeneration: String? { styles[selected].name }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         titleLabel.text = "Exterior style".localized
         subtitleLabel.text = "The shape of your house stays. We change materials, colors and planting.".localized
         facadeTitleLabel.text = "Facade style".localized
-        lightTitleLabel.text = "Lighting".localized
+        lightTitleLabel.text = "Light (time of day)".localized
         keepTitleLabel.text = "Keep structure".localized
         keepSubtitleLabel.text = "Roof, windows and doors stay in place".localized
-        if case .exterior(let preset)? = session.style, let i = Self.styles.firstIndex(of: preset) { selected = i }
+        if case .exterior(let preset)? = session.style, preset != .noStyle, preset != .custom {
+            if !styles.contains(preset) { styles.append(preset) }
+            selected = styles.firstIndex(of: preset) ?? selected
+        }
         let lightTitles = ["Day", "Golden hour", "Dusk"]
         lightLabels.sorted { $0.tag < $1.tag }.enumerated().forEach { $1.text = lightTitles[$0].localized }
-        if let layout = facadeCollectionView.collectionViewLayout as? UICollectionViewFlowLayout {
-            layout.itemSize = CGSize(width: 160, height: 136)
-            layout.minimumLineSpacing = 12
-            layout.minimumInteritemSpacing = 14
-        }
-        facadeCollectionView.contentInsetAdjustmentBehavior = .never
+        facadeCollectionView.prepareTileGrid()
         facadeCollectionView.dataSource = self
         facadeCollectionView.delegate = self
         applyLight(animated: false)
@@ -51,7 +49,9 @@ final class ExteriorToolViewController: ToolStepViewController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        facadeCollectionView.fitTileRows(facadeHeight, screenHeight: view.bounds.height)
+        // Figma: 109×72 tiles, 13 pt apart, 3 per row.
+        facadeCollectionView.layoutTileGrid(facadeHeight, columns: 3, aspect: 72 / 109, count: styles.count,
+                                            metrics: OnboardingLayout(size: view.dsLayoutSize))
     }
 
     @IBAction private func didTapLight(_ sender: UIControl) {
@@ -71,7 +71,7 @@ final class ExteriorToolViewController: ToolStepViewController {
 
     override func configure(_ manager: GemeniPromptManager) {
         super.configure(manager)
-        manager.updateStyle(.exterior(Self.styles[selected]))
+        manager.updateStyle(.exterior(styles[selected]))
         if case .building(let b) = session.place { manager.updateExteriorType(b) } else { manager.updateExteriorType(.house) }
         manager.updateDesignMode(keepSwitch.isOn ? .structuralPreservation : .renovationDesign)
         manager.updateExtraDetails("Lighting: \(Self.lights[light]).")
@@ -79,12 +79,12 @@ final class ExteriorToolViewController: ToolStepViewController {
 }
 
 extension ExteriorToolViewController: UICollectionViewDataSource, UICollectionViewDelegate {
-    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { Self.styles.count }
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { styles.count }
 
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: MaterialTileCell.reuseID, for: indexPath)
-        let style = Self.styles[indexPath.item]
-        (cell as? MaterialTileCell)?.configure(title: style.name, imagePath: style.image, selected: indexPath.item == selected)
+        let style = styles[indexPath.item]
+        (cell as? MaterialTileCell)?.configure(title: style.name, imagePath: style.toolImage, selected: indexPath.item == selected)
         return cell
     }
 
@@ -109,8 +109,9 @@ final class GardenToolViewController: ToolStepViewController {
     @IBOutlet private weak var keepSubtitleLabel: UILabel!
     @IBOutlet private weak var keepSwitch: UISwitch!
 
-    private let styles = GardenType.allCases.filter { $0 != .noStyle && $0 != .custom }
-    private var selected = 0
+    /// Figma A/07 T2: four styles in a 2-column grid; a preset from elsewhere is appended so it stays selectable.
+    private var styles: [GardenType] = [.modern, .japaneese, .cottage, .tropical]
+    private var selected = 0   // Modern, as in Figma
     private var season = 1
 
     override var styleTitleForGeneration: String? { styles[selected].name }
@@ -124,22 +125,22 @@ final class GardenToolViewController: ToolStepViewController {
         keepTitleLabel.text = "Keep paths & patio".localized
         keepSubtitleLabel.text = "Hardscape stays, we redo planting".localized
         setChipTitles(seasonChips, ["Spring", "Summer", "Autumn", "Winter"].map(\.localized))
-        if case .garden(let preset)? = session.style, let i = styles.firstIndex(of: preset) { selected = i }
+        if case .garden(let preset)? = session.style, preset != .noStyle, preset != .custom {
+            if !styles.contains(preset) { styles.append(preset) }
+            selected = styles.firstIndex(of: preset) ?? selected
+        }
         selectChip(seasonChips, tag: season)
 
-        if let layout = stylesCollectionView.collectionViewLayout as? UICollectionViewFlowLayout {
-            layout.itemSize = CGSize(width: 160, height: 136)
-            layout.minimumLineSpacing = 12
-            layout.minimumInteritemSpacing = 14
-        }
-        stylesCollectionView.contentInsetAdjustmentBehavior = .never
+        stylesCollectionView.prepareTileGrid()
         stylesCollectionView.dataSource = self
         stylesCollectionView.delegate = self
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        stylesCollectionView.fitTileRows(stylesHeight, screenHeight: view.bounds.height)
+        // Figma: 170×110 tiles, 13 pt apart, 2 per row.
+        stylesCollectionView.layoutTileGrid(stylesHeight, columns: 2, aspect: 110 / 170, count: styles.count,
+                                            metrics: OnboardingLayout(size: view.dsLayoutSize))
     }
 
     @IBAction private func didTapSeason(_ sender: UIControl) {
@@ -162,7 +163,7 @@ extension GardenToolViewController: UICollectionViewDataSource, UICollectionView
 
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: MaterialTileCell.reuseID, for: indexPath)
-        (cell as? MaterialTileCell)?.configure(title: styles[indexPath.item].name, imagePath: styles[indexPath.item].icon,
+        (cell as? MaterialTileCell)?.configure(title: styles[indexPath.item].name, imagePath: styles[indexPath.item].toolImage,
                                                selected: indexPath.item == selected)
         return cell
     }
@@ -220,13 +221,30 @@ final class MaterialTileCell: DSAdaptiveCollectionViewCell {
 }
 
 private extension UICollectionView {
-    /// Horizontal style tiles: two rows only on tall screens; shorter ones (iPhones, Duo landscape, Split View) swipe
-    /// one row so the settings below stay on screen above Generate.
-    func fitTileRows(_ height: NSLayoutConstraint, screenHeight: CGFloat) {
-        guard let flow = collectionViewLayout as? UICollectionViewFlowLayout else { return }
-        let rows: CGFloat = screenHeight >= 900 ? 2 : 1
-        // A few points of slack so the second row is never dropped by rounding.
-        let value = rows * flow.itemSize.height + (rows - 1) * flow.minimumLineSpacing + 4
+    /// Vertical, non-scrolling style grid (Figma A/07): the section grows to fit every tile.
+    func prepareTileGrid() {
+        contentInsetAdjustmentBehavior = .never
+        isScrollEnabled = false
+        showsHorizontalScrollIndicator = false
+        (collectionViewLayout as? UICollectionViewFlowLayout)?.scrollDirection = .vertical
+    }
+
+    /// Tiles fill the collection's width (the storyboard already insets it 20 pt), 13 pt apart;
+    /// title row (6 pt gap + 18 pt label) under each tile.
+    func layoutTileGrid(_ height: NSLayoutConstraint, columns: Int, aspect: CGFloat, count: Int, metrics: OnboardingLayout) {
+        // On a posture/rotation change the controller lays out before this nested view: settle its width first.
+        superview?.layoutIfNeeded()
+        guard let flow = collectionViewLayout as? UICollectionViewFlowLayout, bounds.width > 0 else { return }
+        let gap = metrics.value(13)
+        let columnCount = CGFloat(columns)
+        let width = floor((bounds.width - gap * (columnCount - 1)) / columnCount)
+        let item = CGSize(width: width, height: ceil(width * aspect + metrics.value(24)))
+        if flow.itemSize != item { flow.itemSize = item }
+        flow.sectionInset = .zero
+        flow.minimumInteritemSpacing = gap
+        flow.minimumLineSpacing = metrics.value(10)
+        let rows = CGFloat((count + columns - 1) / columns)
+        let value = rows * item.height + (rows - 1) * flow.minimumLineSpacing
         if abs(height.constant - value) > 0.5 { height.constant = value }
     }
 }

@@ -228,7 +228,7 @@ enum StyleInteriorType: CaseIterable {
 
 enum StyleExteriorType: CaseIterable {
     
-    case noStyle, custom, modern, contemporary, minimalist, hightech, scandinavian, mediterranean, italianVilla, colonial, georgian, victorian, tudor, craftsman, cottageStyle, artDeco, rustic
+    case noStyle, custom, modern, contemporary, minimalist, hightech, scandinavian, mediterranean, italianVilla, colonial, georgian, victorian, tudor, craftsman, cottageStyle, artDeco, rustic, christmas, farmhouse, coastal, japanese
     
     var image: String {
         switch self {
@@ -249,7 +249,26 @@ enum StyleExteriorType: CaseIterable {
         case .cottageStyle: "cottage_style_exterior_style_image.png"
         case .artDeco: "art_deco_exterior_style_image.png"
         case .rustic: "rustic_exterior_style_image.png"
+        case .christmas: "xmas_facade_christmas.jpg"
+        case .farmhouse: "xmas_facade_farmhouse.jpg"
+        case .coastal: "xmas_facade_coastal.jpg"
+        case .japanese: "xmas_facade_japanese.jpg"
         }
+    }
+
+    /// Facade tile art (Figma A/07 T1, Assets.xcassets/Styles) where it exists, otherwise the catalog image.
+    var toolImage: String {
+        let figma: String?
+        switch self {
+        case .scandinavian: figma = "scandinavian"
+        case .mediterranean: figma = "mediterranean"
+        case .contemporary: figma = "contemporary"
+        case .craftsman: figma = "craftsman"
+        case .colonial: figma = "colonial"
+        default: figma = nil
+        }
+        if let figma, UIImage(named: "xmas_facade_\(figma)") != nil { return "xmas_facade_\(figma).jpg" }
+        return image
     }
     
     var name: String {
@@ -271,6 +290,10 @@ enum StyleExteriorType: CaseIterable {
         case .cottageStyle: "Cottage style".localized
         case .artDeco: "Art Deco".localized
         case .rustic: "Rustic".localized
+        case .christmas: "Christmas".localized
+        case .farmhouse: "Farmhouse".localized
+        case .coastal: "Coastal".localized
+        case .japanese: "Japanese".localized
         }
     }
 
@@ -292,6 +315,10 @@ enum StyleExteriorType: CaseIterable {
         case .cottageStyle: "cottage"
         case .artDeco: "Art Deco"
         case .rustic: "rustic"
+        case .christmas: "festive Christmas-decorated (bright daytime, fresh snow on the roof and ground, warm string lights, wreaths and garlands across the whole facade including the upper floors, a decorated tree by the entrance; keep the building's geometry, not a night scene)"
+        case .farmhouse: "modern farmhouse (board-and-batten siding, dark metal roof, covered porch, black window frames)"
+        case .coastal: "coastal (light clapboard siding, white trim, wide porches, airy beach-house character)"
+        case .japanese: "modern Japanese (dark timber cladding, deep eaves, clean horizontal lines, pruned pines and gravel)"
         }
     }
     
@@ -304,6 +331,9 @@ enum StyleExteriorType: CaseIterable {
         case .mediterranean, .italianVilla, .colonial, .georgian, .victorian, .tudor, .cottageStyle: return "golden hour"
         case .craftsman, .rustic: return "evening warm"
         case .artDeco: return "moody"
+        case .christmas, .coastal: return "bright daylight"
+        case .farmhouse: return "golden hour"
+        case .japanese: return "soft daylight"
         }
     }
 }
