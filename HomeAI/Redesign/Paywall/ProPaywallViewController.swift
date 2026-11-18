@@ -121,6 +121,7 @@ final class ProPaywallViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         contentScrollView.contentInsetAdjustmentBehavior = .never
+        applyNewYearArt()
         restoreLabel.text = "Restore".localized
         restoreButton.accessibilityLabel = restoreLabel.text
         closeButton.accessibilityLabel = "Close".localized
@@ -460,6 +461,18 @@ final class ProPaywallViewController: UIViewController {
             UIView.animate(withDuration: 0.25, animations: { cta.transform = CGAffineTransform(scaleX: 1.03, y: 1.03) }) { _ in
                 UIViewPropertyAnimator(duration: 0.45, dampingRatio: 0.6) { cta.transform = .identity }.startAnimation()
             }
+        }
+    }
+
+    /// New Year paywall (Figma 1148:1794): festive diorama (transparent cut-out, Assets.xcassets/Xmas) and frosty
+    /// snowflakes in place of the sparkles. Without the Xmas assets the regular art stays.
+    private func applyNewYearArt() {
+        if let diorama = UIImage(named: "xmas_paywall_diorama") {
+            illustrationView.image = diorama
+            wideHeroImageView.image = diorama
+        }
+        if let snowflake = UIImage(named: "xmas_paywall_snowflake") {
+            sparkleViews.forEach { $0.image = snowflake }
         }
     }
 
