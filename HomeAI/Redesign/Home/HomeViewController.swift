@@ -99,6 +99,8 @@ final class HomeViewController: UIViewController, DSWideLayoutFullWidth {
     private var heroCycleAnimators: [UIViewPropertyAnimator] = []
     private var heroCycleWorkItem: DispatchWorkItem?
     private var microTimers: [Timer] = []
+    /// New Year decorations (Figma A/03/H1); nil when the Xmas assets are absent.
+    private var xmasDecorations: [XmasDecoration] = []
     private static var freeBannerDismissedThisSession = false
 
     private enum Tool: Int, CaseIterable {
@@ -144,6 +146,18 @@ final class HomeViewController: UIViewController, DSWideLayoutFullWidth {
             }
         }
 
+        /// New Year art (Assets.xcassets/Xmas) when present, otherwise the regular card.
+        var image: UIImage? {
+            let xmas: String?
+            switch self {
+            case .interior: xmas = nil
+            case .exterior: xmas = "xmas_card_exterior"
+            case .garden: xmas = "xmas_card_garden"
+            case .reference: xmas = "xmas_card_reference"
+            }
+            return xmas.flatMap { UIImage(named: $0) } ?? UIImage(named: imageName)
+        }
+
         var option: DesignOption {
             switch self {
             case .interior: return .interior
@@ -161,6 +175,7 @@ final class HomeViewController: UIViewController, DSWideLayoutFullWidth {
         localize()
         configureLogo()
         configureHero()
+        configureXmasDecorations()
         configureRecent()
         scrollView.delegate = self
         observeChanges()
@@ -199,6 +214,7 @@ final class HomeViewController: UIViewController, DSWideLayoutFullWidth {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        defer { layoutXmasDecorations() }
         // Portrait: the content starts under the pinned hero and scrolls behind it.
         // Hero ends 12 pt above the hinge (screen centre); the stack's own top offset is 59 pt.
         // UIKit adds its own safe-area inset on top of contentInset, so subtract it.
@@ -294,7 +310,7 @@ final class HomeViewController: UIViewController, DSWideLayoutFullWidth {
         let alternatives = More.options(for: HomeFocus.current)
         sortedByTag(moreCardLabels).enumerated().forEach { $1.text = alternatives[safe: $0]?.title }
         sortedByTag(moreCardImages).enumerated().forEach {
-            $1.image = alternatives[safe: $0].flatMap { UIImage(named: $0.imageName) }
+            $1.image = alternatives[safe: $0]?.image
         }
         sortedByTag(moreCardIcons).enumerated().forEach {
             $1.image = alternatives[safe: $0].flatMap { UIImage(systemName: $0.symbol) }
@@ -352,6 +368,98 @@ final class HomeViewController: UIViewController, DSWideLayoutFullWidth {
         heroClipView.addGestureRecognizer(tap)
         heroClipView.isAccessibilityElement = false
         heroTitleLabel.accessibilityTraits = .header
+    }
+
+    // MARK: New Year decorations
+
+    /// Santa hat on the logo, Santa next to "Quick edits", gift next to "Recent projects" (Figma A/03/H1).
+    /// The art has a white background and is drawn with multiply blending, like in Figma. Core Animation
+    /// blends a layer only with its superlayer's content, so the art lives directly in the root view
+    /// (which holds the whole screen behind it) and follows its anchor label in `layoutXmasDecorations()`.
+    private func configureXmasDecorations() {
+        if let hat = UIImage(named: "xmas_deco_santa_hat") {
+            // White backing under the fur brim, so the black "R" doesn't show through the multiplied fur.
+            let brim = UIView(frame: CGRect(x: 0, y: 0, width: 24.5, height: 9))
+            brim.backgroundColor = .white
+            brim.layer.cornerRadius = 4.5
+            let art = makeMultiplyImageView(hat, size: 34)
+            view.insertSubview(brim, aboveSubview: headerView)
+            view.insertSubview(art, aboveSubview: brim)
+            // Figma: hat corner at logo frame + (-21, -6.55), 31.86° counter-clockwise;
+            // brim corner at logo frame + (-8, 6.28), 21° counter-clockwise.
+            addXmasDecoration(XmasDecoration(view: brim, anchor: logoLabel, offset: CGPoint(x: -8, y: 6.28),
+                                             fromTextEnd: false, angle: -21, entranceDelay: 0.05, entranceDy: 8))
+            addXmasDecoration(XmasDecoration(view: art, anchor: logoLabel, offset: CGPoint(x: -21, y: -6.55),
+                                             fromTextEnd: false, angle: -31.86, entranceDelay: 0.05, entranceDy: 8))
+        }
+        // Scrolling content goes under the header, so these sit below it. Offsets are from the end of the
+        // label's text width, matched to Figma at 3x: Santa 7 pt above "Quick edits", gift 4 pt above "Recent projects".
+        if let santa = UIImage(named: "xmas_deco_santa") {
+            let art = makeMultiplyImageView(santa, size: 34)
+            view.insertSubview(art, belowSubview: headerView)
+            addXmasDecoration(XmasDecoration(view: art, anchor: quickTitleLabel, offset: CGPoint(x: 4, y: -7),
+                                             fromTextEnd: true, angle: 0, entranceDelay: 0.75, entranceDy: 8))
+        }
+        if let gift = UIImage(named: "xmas_deco_gift") {
+            let art = makeMultiplyImageView(gift, size: 32)
+            view.insertSubview(art, belowSubview: headerView)
+            addXmasDecoration(XmasDecoration(view: art, anchor: recentTitleLabel, offset: CGPoint(x: 3.7, y: -4),
+                                             fromTextEnd: true, angle: 0, entranceDelay: 1.17, entranceDy: 10))
+        }
+    }
+
+    private func addXmasDecoration(_ deco: XmasDecoration) {
+        deco.view.layer.anchorPoint = .zero
+        deco.view.transform = deco.rotation
+        xmasDecorations.append(deco)
+    }
+
+    private func makeMultiplyImageView(_ image: UIImage, size: CGFloat) -> UIImageView {
+        let art = UIImageView(image: image)
+        art.contentMode = .scaleAspectFill
+        art.clipsToBounds = true
+        art.frame = CGRect(x: 0, y: 0, width: size, height: size)
+        art.isUserInteractionEnabled = false
+        art.isAccessibilityElement = false
+        art.layer.compositingFilter = "multiplyBlendMode"
+        return art
+    }
+
+    /// Pins each decoration's top-left corner (its rotation pivot, as in Figma) to its label.
+    private func layoutXmasDecorations() {
+        for deco in xmasDecorations {
+            let label = deco.anchor
+            let frame = label.convert(label.bounds, to: view)
+            let textWidth = deco.fromTextEnd ? min(label.intrinsicContentSize.width, label.bounds.width) : 0
+            let corner = CGPoint(x: frame.minX + textWidth + deco.offset.x, y: frame.minY + deco.offset.y)
+            deco.view.layer.position = corner
+            deco.view.isHidden = label.isHidden || label.window == nil || !isVisibleInHierarchy(label)
+            // Clip to the scroll view's viewport (the header and tab bar cover the rest).
+            if deco.anchor !== logoLabel {
+                let viewport = scrollView.convert(scrollView.bounds, to: view)
+                if !viewport.intersects(deco.view.frame) { deco.view.isHidden = true }
+            }
+        }
+    }
+
+    private func isVisibleInHierarchy(_ view: UIView) -> Bool {
+        var current: UIView? = view
+        while let v = current, v !== self.view {
+            if v.isHidden { return false }
+            current = v.superview
+        }
+        return true
+    }
+
+    private func enterXmasDecorations() {
+        // Same timing as the section each one belongs to; the rotation is kept.
+        for deco in xmasDecorations {
+            deco.view.transform = deco.rotation.concatenating(CGAffineTransform(translationX: 0, y: deco.entranceDy))
+            UIView.animate(withDuration: 0.45, delay: deco.entranceDelay, options: .curveEaseOut) {
+                deco.view.alpha = 1
+                deco.view.transform = deco.rotation
+            }
+        }
     }
 
     private func configureRecent() {
@@ -608,6 +716,7 @@ final class HomeViewController: UIViewController, DSWideLayoutFullWidth {
 
     private func hideForEntrance() {
         entranceViews.forEach { $0?.alpha = 0 }
+        xmasDecorations.forEach { $0.view.alpha = 0 }
     }
 
     /// Entrance timeline (dev notes §7).
@@ -616,11 +725,14 @@ final class HomeViewController: UIViewController, DSWideLayoutFullWidth {
         heroBeforeWidthConstraint.constant = heroRestingWidth
         let m = DS.Motion.self
         if m.reduceMotion {
-            entranceViews.forEach { v in UIView.animate(withDuration: 0.2) { v?.alpha = 1 } }
+            (entranceViews + xmasDecorations.map { $0.view as UIView? }).forEach { v in
+                UIView.animate(withDuration: 0.2) { v?.alpha = 1 }
+            }
             return
         }
         UIView.animate(withDuration: 0.6, delay: 0, options: .curveEaseOut) { self.topGlowView.alpha = 1 }
         m.enter(logoLabel, delay: 0.05, dy: 8)
+        enterXmasDecorations()
         m.enter(creditsControl, delay: 0.22, scale: 0.6, duration: 0.4, pop: true)
         m.enter(getProControl, delay: 0.30, scale: 0.6, duration: 0.4, pop: true)
         m.enter(heroView, delay: 0.12, dy: 16, scale: 0.96, duration: 0.55, spring: true)
@@ -685,6 +797,7 @@ final class HomeViewController: UIViewController, DSWideLayoutFullWidth {
 extension HomeViewController: UIScrollViewDelegate {
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         guard scrollView === self.scrollView else { return }
+        layoutXmasDecorations()
         let y = scrollView.contentOffset.y + scrollView.adjustedContentInset.top
         let progress = min(max((y - 20) / 20, 0), 1)
         headerBackgroundView.alpha = progress
@@ -804,7 +917,7 @@ enum HomeFocus: String {
 
     var beforeImage: UIImage? {
         switch self {
-        case .interior: return UIImage(named: "home_hero_before")
+        case .interior: return UIImage(named: "xmas_home_hero_before") ?? UIImage(named: "home_hero_before")
         case .exterior: return UIImage(named: "ob_2_before_image")
         case .garden: return UIImage(named: "ob_3_before_image")
         case .surfaces: return UIImage(named: "ob_tool_walls_before")
@@ -813,10 +926,25 @@ enum HomeFocus: String {
 
     var afterImage: UIImage? {
         switch self {
-        case .interior: return UIImage(named: "home_hero_after")
+        case .interior: return UIImage(named: "xmas_home_hero_after") ?? UIImage(named: "home_hero_after")
         case .exterior: return UIImage(named: "ob_2_after_image")
         case .garden: return UIImage(named: "ob_3_after_image")
         case .surfaces: return UIImage(named: "ob_tool_walls_after")
         }
     }
+}
+
+/// One New Year decoration on Home: the art view, the label it follows and its Figma placement.
+private struct XmasDecoration {
+    let view: UIView
+    let anchor: UILabel
+    /// Offset of the art's top-left corner from the label's top-left (or from the end of its text).
+    let offset: CGPoint
+    let fromTextEnd: Bool
+    /// Degrees; negative is counter-clockwise.
+    let angle: CGFloat
+    let entranceDelay: TimeInterval
+    let entranceDy: CGFloat
+
+    var rotation: CGAffineTransform { CGAffineTransform(rotationAngle: angle * .pi / 180) }
 }
