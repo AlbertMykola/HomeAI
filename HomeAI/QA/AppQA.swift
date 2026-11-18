@@ -185,7 +185,11 @@ enum AppQA {
             session.place = .room(.livingroom)
             session.style = .interior(.modern)
             switch name {
-            case "wizard-room": return WizardRoomViewController.make(session: session)
+            case "wizard-room":
+                // Figma A/04 W2: living room detected from the photo, nothing picked yet.
+                session.detectedPlace = .room(.livingroom)
+                session.place = nil
+                return WizardRoomViewController.make(session: session)
             case "wizard-style", "wizard-style-exterior", "wizard-style-garden": return WizardStyleViewController.make(session: session)
             case "wizard-final": return WizardFinalViewController.make(session: session)
             default: return WizardPhotoViewController.make(session: session)

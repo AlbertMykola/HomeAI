@@ -18,7 +18,8 @@ final class QAGenerationService: ImageGenerationService {
     func model(for option: DesignOption) -> String { "qa-local-\(option.rawValue)" }
     func generateImage(from input: ImageGenerationInput) async throws -> ImageGenerationResult {
         let attempt = nextAttempt()
-        AppQA.record("qa_local_generation", properties: ["option": input.designOption.rawValue, "attempt": attempt])
+        AppQA.record("qa_local_generation", properties: ["option": input.designOption.rawValue, "attempt": attempt,
+                                                        "prompt": input.prompt])
         try await Task.sleep(nanoseconds: delay)
         let failure = failure ?? (ProcessInfo.processInfo.arguments.contains("--qa-generation-fail") ? "server" : nil)
         if let failure, !failFirst || attempt == 1 { throw Failure(category: failure) }

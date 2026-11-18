@@ -30,8 +30,12 @@ enum PhotoQualityChecker {
         let table: [(String, InteriorType)] = [
             ("kitchen", .kitchen), ("bedroom", .bedroom), ("bathroom", .bathroom), ("bathtub", .bathroom),
             ("living_room", .livingroom), ("living room", .livingroom), ("sofa", .livingroom), ("couch", .livingroom),
-            ("dining", .dinningroom), ("office", .office), ("desk", .study), ("nursery", .kids), ("toy", .kids),
-            ("attic", .attic), ("toilet", .toilet), ("balcony", .balcony), ("patio", .balcony),
+            ("dining", .dinningroom), ("office", .office), ("desk", .study), ("nursery", .nursery), ("crib", .nursery),
+            ("toy", .kids), ("attic", .attic), ("basement", .basement), ("cellar", .basement), ("toilet", .toilet),
+            ("balcony", .balcony), ("terrace", .terrace), ("patio", .terrace),
+            ("closet", .walkInCloset), ("wardrobe", .walkInCloset), ("gym", .homeGym), ("dumbbell", .homeGym),
+            ("treadmill", .homeGym), ("theater", .homeTheater), ("cinema", .homeTheater), ("cafe", .cafe),
+            ("coffee_shop", .cafe), ("restaurant", .cafe), ("store", .store), ("shop", .store), ("retail", .store),
             ("hallway", .hallway), ("corridor", .hallway), ("laundry", .laundry), ("washing_machine", .laundry),
             ("garage", .garage), ("bed", .bedroom), ("video_game", .gaming)
         ]

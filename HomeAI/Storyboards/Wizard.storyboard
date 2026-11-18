@@ -4109,8 +4109,8 @@
                                                                 <imageView contentMode="scaleAspectFit" clipsSubviews="YES" userInteractionEnabled="NO" translatesAutoresizingMaskIntoConstraints="NO" id="451a-f520-625d" userLabel="iconView" horizontalHuggingPriority="251" verticalHuggingPriority="251">
                                                                     <color key="tintColor" name="dsTextPrimary" />
                                                                     <constraints>
-                                                                        <constraint firstAttribute="width" constant="40" id="d317-3d96-74fa" identifier="ds.reference.d317-3d96-74fa" />
-                                                                        <constraint firstAttribute="height" constant="48" id="d317-8c79-b370" identifier="ds.reference.d317-8c79-b370" />
+                                                                        <constraint firstAttribute="width" constant="40" id="d317-3d96-74fa" />
+                                                                        <constraint firstAttribute="height" constant="48" id="d317-8c79-b370" />
                                                                     </constraints>
                                                                 </imageView>
                                                                 <label contentMode="scaleToFill" userInteractionEnabled="NO" translatesAutoresizingMaskIntoConstraints="NO" id="660e-c9a9-7f5c" userLabel="titleLabel" opaque="NO" text="Living room" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="YES" minimumScaleFactor="0.75" horizontalHuggingPriority="251" verticalHuggingPriority="251">
@@ -4156,8 +4156,8 @@
                                                             </subviews>
                                                             <color key="backgroundColor" name="dsCard" />
                                                             <constraints>
-                                                                <constraint firstAttribute="height" constant="18" id="b437-77fe-af17" identifier="ds.reference.b437-77fe-af17" />
-                                                                <constraint firstItem="da15-a26a-8f0a" firstAttribute="leading" secondItem="a77d-7443-a163" secondAttribute="leading" constant="7" id="df55-d2d4-5511" identifier="ds.reference.df55-d2d4-5511" />
+                                                                <constraint firstAttribute="height" constant="20" id="b437-77fe-af17" identifier="ds.reference.b437-77fe-af17" />
+                                                                <constraint firstItem="da15-a26a-8f0a" firstAttribute="leading" secondItem="a77d-7443-a163" secondAttribute="leading" constant="20" id="df55-d2d4-5511" identifier="ds.reference.df55-d2d4-5511" />
                                                                 <constraint firstItem="a77d-7443-a163" firstAttribute="trailing" secondItem="da15-a26a-8f0a" secondAttribute="trailing" constant="7" id="0401-8d25-34bf" identifier="ds.reference.0401-8d25-34bf" />
                                                                 <constraint firstItem="da15-a26a-8f0a" firstAttribute="centerY" secondItem="a77d-7443-a163" secondAttribute="centerY" id="b11a-dd31-279b" identifier="ds.reference.b11a-dd31-279b" />
                                                             </constraints>
@@ -4173,8 +4173,8 @@
                                                         <constraint firstItem="137e-a662-cc01" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="a97d-8374-faba" secondAttribute="leading" constant="4" id="a19f-f747-01ae" identifier="ds.reference.a19f-f747-01ae" />
                                                         <constraint firstItem="b755-e791-faa1" firstAttribute="top" secondItem="a97d-8374-faba" secondAttribute="top" constant="6" id="d585-290d-ecfd" identifier="ds.reference.d585-290d-ecfd" />
                                                         <constraint firstItem="a97d-8374-faba" firstAttribute="trailing" secondItem="b755-e791-faa1" secondAttribute="trailing" constant="6" id="215b-3b05-96c1" identifier="ds.reference.215b-3b05-96c1" />
-                                                        <constraint firstItem="a77d-7443-a163" firstAttribute="leading" secondItem="a97d-8374-faba" secondAttribute="leading" constant="7" id="df33-94af-2be0" identifier="ds.reference.df33-94af-2be0" />
-                                                        <constraint firstItem="a77d-7443-a163" firstAttribute="top" secondItem="a97d-8374-faba" secondAttribute="top" constant="7" id="bda6-804e-ea95" identifier="ds.reference.bda6-804e-ea95" />
+                                                        <constraint firstItem="a77d-7443-a163" firstAttribute="leading" secondItem="a97d-8374-faba" secondAttribute="leading" constant="8" id="df33-94af-2be0" identifier="ds.reference.df33-94af-2be0" />
+                                                        <constraint firstItem="a77d-7443-a163" firstAttribute="top" secondItem="a97d-8374-faba" secondAttribute="top" constant="8" id="bda6-804e-ea95" identifier="ds.reference.bda6-804e-ea95" />
                                                     </constraints>
                                                     <userDefinedRuntimeAttributes>
                                                         <userDefinedRuntimeAttribute type="number" keyPath="cornerRadius">

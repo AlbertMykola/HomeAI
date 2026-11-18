@@ -15,6 +15,7 @@ final class WizardTileCell: DSAdaptiveCollectionViewCell {
     override func awakeFromNib() {
         super.awakeFromNib()
         badgeLabel.text = "Detected".localized
+        configureDetectedBadge()
         isAccessibilityElement = true
         accessibilityTraits = .button
     }
@@ -31,6 +32,48 @@ final class WizardTileCell: DSAdaptiveCollectionViewCell {
         titleLabel.text = title
         iconView.image = image
         accessibilityLabel = title
+    }
+
+    /// Icon size at the Figma reference scale: rooms 58×52 (Figma A/04 W2), building photos 40×48.
+    /// Scaled here with the same factor as the rest of the tile (the constraints carry no ds.reference id).
+    private var iconReferenceSize = CGSize(width: 40, height: 48)
+
+    func setIconSize(_ size: CGSize) {
+        iconReferenceSize = size
+        setNeedsLayout()
+    }
+
+    override func layoutSubviews() {
+        let scale = OnboardingLayout(size: dsAdaptiveReferenceSize).scale
+        for constraint in iconView.constraints where constraint.firstItem === iconView && constraint.secondItem == nil {
+            let target: CGFloat
+            switch constraint.firstAttribute {
+            case .width: target = (iconReferenceSize.width * scale).rounded()
+            case .height: target = (iconReferenceSize.height * scale).rounded()
+            default: continue
+            }
+            if abs(constraint.constant - target) > 0.5 { constraint.constant = target }
+        }
+        super.layoutSubviews()
+    }
+
+    /// Lime "Detected" pill with a sparkle (Figma A/04 W2): 20 pt high, text #17240D in both themes.
+    private func configureDetectedBadge() {
+        badgeView.backgroundColor = DS.Color.lime
+        let ink = UIColor(red: 0x17 / 255, green: 0x24 / 255, blue: 0x0D / 255, alpha: 1)
+        badgeLabel.textColor = ink
+        let sparkle = UIImageView(image: UIImage(systemName: "sparkles",
+                                                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 8, weight: .semibold)))
+        sparkle.tintColor = ink
+        sparkle.contentMode = .scaleAspectFit
+        sparkle.translatesAutoresizingMaskIntoConstraints = false
+        badgeView.addSubview(sparkle)
+        NSLayoutConstraint.activate([
+            sparkle.leadingAnchor.constraint(equalTo: badgeView.leadingAnchor, constant: 7),
+            sparkle.centerYAnchor.constraint(equalTo: badgeView.centerYAnchor),
+            sparkle.widthAnchor.constraint(equalToConstant: 10),
+            sparkle.heightAnchor.constraint(equalToConstant: 10)
+        ])
     }
 
     func setImage(_ image: UIImage?, fill: Bool) {

@@ -1,67 +1,100 @@
 import UIKit
 
 enum InteriorType: CaseIterable {
-    case kitchen, bedroom, bathroom, livingroom, dinningroom, office, study, gaming, kids, attic, toilet, balcony, hallway, laundry, garage
-    
+    // Order = Figma A/04 W2 (1054:3296). Saved projects store the case name, so existing names never change.
+    case livingroom, bedroom, kitchen, bathroom, dinningroom, office, kids, nursery, studio, hallway, walkInCloset,
+         balcony, terrace, study, gaming, homeGym, homeTheater, laundry, toilet, attic, basement, garage, cafe, store
+
+    /// Clay icon (Assets.xcassets/Rooms).
     var icon: UIImage {
-        let name: String
-        switch self {
-        case .kitchen: name = "kitchen_room_icon"
-        case .bedroom: name = "bedroom_room_icon"
-        case .bathroom: name = "bathroom_room_icon"
-        case .livingroom: name = "living_room_icon"
-        case .dinningroom: name = "dinning_room_icon"
-        case .office: name = "office_room_icon"
-        case .study: name = "study_room_icon"
-        case .gaming: name = "gaming_room_icon"
-        case .kids: name = "kids_room_icon"
-        case .attic: name = "attic_room_icon"
-        case .toilet: name = "toilet_room_icon"
-        case .balcony: name = "balcony _room_icon"
-        case .hallway: name = "hallway_room_icon"
-        case .laundry: name = "laundry_room_icon"
-        case .garage: name = "garage_room_icon"
-        }
-        return UIImage(named: name) ?? UIImage()
+        UIImage(named: "room_clay_\(assetKey)") ?? UIImage()
     }
-    
-    var name: String {
+
+    private var assetKey: String {
         switch self {
-        case .kitchen: "Kitchen".localized
-            case .bedroom: "Bedroom".localized
-            case .bathroom: "Bathroom".localized
-            case .livingroom: "Living room".localized
-            case .dinningroom: "Dinning room".localized
-            case .office: "Office".localized
-            case .study: "Study room".localized
-            case .gaming: "Gaming room".localized
-            case .kids: "Kids room".localized
-            case .attic: "Attic".localized
-            case .toilet: "Toilet".localized
-            case .balcony: "Balcony".localized
-            case .hallway: "Hallway".localized
-            case .laundry: "Laundry room".localized
-            case .garage: "Garage".localized
+        case .livingroom: "living"
+        case .bedroom: "bedroom"
+        case .kitchen: "kitchen"
+        case .bathroom: "bathroom"
+        case .dinningroom: "dining"
+        case .office: "office"
+        case .kids: "kids"
+        case .nursery: "nursery"
+        case .studio: "studio"
+        case .hallway: "hallway"
+        case .walkInCloset: "closet"
+        case .balcony: "balcony"
+        case .terrace: "terrace"
+        case .study: "study"
+        case .gaming: "gaming"
+        case .homeGym: "gym"
+        case .homeTheater: "theater"
+        case .laundry: "laundry"
+        case .toilet: "toilet"
+        case .attic: "attic"
+        case .basement: "basement"
+        case .garage: "garage"
+        case .cafe: "cafe"
+        case .store: "store"
         }
     }
 
+    var name: String {
+        switch self {
+        case .livingroom: "Living room".localized
+        case .bedroom: "Bedroom".localized
+        case .kitchen: "Kitchen".localized
+        case .bathroom: "Bathroom".localized
+        case .dinningroom: "Dining room".localized
+        case .office: "Home office".localized
+        case .kids: "Kids room".localized
+        case .nursery: "Nursery".localized
+        case .studio: "Studio".localized
+        case .hallway: "Hallway".localized
+        case .walkInCloset: "Walk-in closet".localized
+        case .balcony: "Balcony".localized
+        case .terrace: "Terrace".localized
+        case .study: "Study".localized
+        case .gaming: "Gaming room".localized
+        case .homeGym: "Home gym".localized
+        case .homeTheater: "Home theater".localized
+        case .laundry: "Laundry".localized
+        case .toilet: "Toilet".localized
+        case .attic: "Attic".localized
+        case .basement: "Basement".localized
+        case .garage: "Garage".localized
+        case .cafe: "Café".localized
+        case .store: "Store".localized
+        }
+    }
+
+    /// English room name used inside the generation prompt.
     var promptDescriptor: String {
         switch self {
-        case .kitchen: "kitchen"
-        case .bedroom: "bedroom"
-        case .bathroom: "bathroom"
         case .livingroom: "living room"
+        case .bedroom: "bedroom"
+        case .kitchen: "kitchen"
+        case .bathroom: "bathroom"
         case .dinningroom: "dining room"
         case .office: "home office"
+        case .kids: "children's room"
+        case .nursery: "baby nursery"
+        case .studio: "studio apartment"
+        case .hallway: "hallway"
+        case .walkInCloset: "walk-in closet"
+        case .balcony: "balcony"
+        case .terrace: "terrace"
         case .study: "study room"
         case .gaming: "gaming room"
-        case .kids: "children's room"
-        case .attic: "attic"
-        case .toilet: "toilet room"
-        case .balcony: "balcony"
-        case .hallway: "hallway"
+        case .homeGym: "home gym"
+        case .homeTheater: "home theater room"
         case .laundry: "laundry room"
+        case .toilet: "toilet room"
+        case .attic: "attic"
+        case .basement: "basement"
         case .garage: "garage"
+        case .cafe: "café interior"
+        case .store: "retail store interior"
         }
     }
 }

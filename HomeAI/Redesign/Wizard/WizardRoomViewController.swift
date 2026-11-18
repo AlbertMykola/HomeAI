@@ -70,8 +70,10 @@ extension WizardRoomViewController: UICollectionViewDataSource, UICollectionView
         let place = places[indexPath.item]
         switch place {
         case .room(let room):
+            cell.setIconSize(CGSize(width: 58, height: 52))
             cell.configure(title: room.name, image: room.icon)
         case .building(let building):
+            cell.setIconSize(CGSize(width: 40, height: 48))
             cell.configure(title: building.name, image: nil)
             CatalogImage.load(building.icon) { [weak cell] image in
                 cell?.setImage(image, fill: true)
