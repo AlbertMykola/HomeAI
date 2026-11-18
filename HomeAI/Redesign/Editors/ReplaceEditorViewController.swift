@@ -52,6 +52,55 @@ final class ReplaceEditorViewController: MaskEditorViewController {
         showHint("Tap any dot to pick an object".localized, symbol: "hand.raised")
         updateApplyState()
         detect()
+        observeKeyboard()
+    }
+
+    // MARK: Keyboard
+
+    private var keyboardLift: CGFloat = 0
+
+    /// The bottom panel rides on top of the keyboard while the prompt is edited (the hint above it fades out); the photo
+    /// stays put (a transform, not a relayout, so the mask canvas keeps its size). Tap on the photo or ✓ hides it.
+    private func observeKeyboard() {
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillChange(_:)),
+                                               name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillChange(_:)),
+                                               name: UIResponder.keyboardWillHideNotification, object: nil)
+        let tap = UITapGestureRecognizer(target: self, action: #selector(dismissKeyboard))
+        tap.cancelsTouchesInView = false
+        tap.delegate = self
+        canvasView.addGestureRecognizer(tap)
+    }
+
+    @objc private func dismissKeyboard() { view.endEditing(true) }
+
+    @objc private func keyboardWillChange(_ note: Notification) {
+        guard let info = note.userInfo,
+              let end = (info[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue else { return }
+        let keyboard = view.convert(end, from: nil)
+        let hiding = note.name == UIResponder.keyboardWillHideNotification
+        let overlap = hiding ? 0 : max(0, view.bounds.maxY - keyboard.minY)
+        var lift: CGFloat = 0
+        if overlap > 0 {
+            // The panel's content ends at the safe-area bottom (its own padding below); the panel then meets the
+            // keyboard edge with no gap (its home-indicator area slides behind the keyboard)…
+            lift = max(0, overlap - view.safeAreaInsets.bottom)
+            // …but never push the prompt field above the top of the screen (short phones, Duo closed).
+            let field = promptView.convert(promptView.bounds, to: view).offsetBy(dx: 0, dy: keyboardLift)
+            lift = min(lift, max(0, field.minY - view.safeAreaInsets.top - 8))
+        }
+        guard abs(lift - keyboardLift) > 0.5 else { return }
+        keyboardLift = lift
+        let duration = info[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0.25
+        let curve = (info[UIResponder.keyboardAnimationCurveUserInfoKey] as? Int).flatMap(UIView.AnimationCurve.init) ?? .easeInOut
+        let animator = UIViewPropertyAnimator(duration: duration, curve: curve) {
+            let move = CGAffineTransform(translationX: 0, y: -lift)
+            self.panelView.transform = move
+            self.hintView.transform = move
+            // The paint hint is not needed while typing and would crowd the nav bar on short screens.
+            self.hintView.alpha = lift > 0 ? 0 : 1
+        }
+        animator.startAnimation()
     }
 
     @objc private func promptChanged() { updateApplyState() }
@@ -169,6 +218,16 @@ final class ReplaceEditorViewController: MaskEditorViewController {
                                           dilate: keepSwitch.isOn ? 4 : 40) else { return nil }
         return (manager, String(format: "Replaced with %@".localized, text))
     }
+}
+
+extension ReplaceEditorViewController: UIGestureRecognizerDelegate {
+    /// The photo tap only dismisses the keyboard while the prompt is being edited.
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        promptField.isFirstResponder
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 }
 
 extension ReplaceEditorViewController: UITextFieldDelegate {

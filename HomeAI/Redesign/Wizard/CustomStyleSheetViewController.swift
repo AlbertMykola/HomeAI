@@ -45,7 +45,7 @@ final class CustomStyleSheetViewController: UIViewController, DSSheetContentMeas
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        contentScrollView.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor, constant: -12).isActive = true
+        pinUseButtonAboveKeyboard()
         contentScrollView.keyboardDismissMode = .interactive
         titleLabel.text = "Describe your style".localized
         subtitleLabel.text = "Materials, colors, mood — in your own words.".localized
@@ -60,6 +60,22 @@ final class CustomStyleSheetViewController: UIViewController, DSSheetContentMeas
             chip.alpha = 0
         }
         updateState()
+    }
+
+    /// The CTA rides 12 pt above the keyboard (above the safe-area bottom when it is hidden) and moves with it;
+    /// the text and chips scroll above it, so the button never covers them on short screens.
+    private func pinUseButtonAboveKeyboard() {
+        if let stack = useButton.superview as? UIStackView { stack.removeArrangedSubview(useButton) }
+        useButton.removeFromSuperview()
+        useButton.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(useButton)
+        let gap = OnboardingLayout(size: view.dsAdaptiveReferenceSize).value(12)
+        NSLayoutConstraint.activate([
+            useButton.leadingAnchor.constraint(equalTo: contentScrollView.leadingAnchor),
+            useButton.trailingAnchor.constraint(equalTo: contentScrollView.trailingAnchor),
+            useButton.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor, constant: -gap),
+            contentScrollView.bottomAnchor.constraint(equalTo: useButton.topAnchor, constant: -gap)
+        ])
     }
 
     override func viewDidAppear(_ animated: Bool) {
