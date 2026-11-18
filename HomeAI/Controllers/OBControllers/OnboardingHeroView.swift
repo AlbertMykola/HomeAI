@@ -76,13 +76,14 @@ final class OnboardingHeroView: UIView, UIGestureRecognizerDelegate {
                 image.clipsToBounds = true
             }
             if page == .room {
-                before.image = UIImage(named: "ob_room_before")
-                after.image = UIImage(named: "ob_room_after")
+                // New Year art (Assets.xcassets/Xmas) when present, otherwise the regular pair.
+                before.image = UIImage(named: "xmas_ob_room_before") ?? UIImage(named: "ob_room_before")
+                after.image = UIImage(named: "xmas_ob_room_after") ?? UIImage(named: "ob_room_after")
                 before.layer.mask = revealMask
                 setupComparison()
             } else {
-                before.image = UIImage(named: "ob_words_before")
-                after.image = UIImage(named: "ob_words_after")
+                before.image = UIImage(named: "xmas_ob_words_before") ?? UIImage(named: "ob_words_before")
+                after.image = UIImage(named: "xmas_ob_words_after") ?? UIImage(named: "ob_words_after")
                 canvas.bringSubviewToFront(after)
                 after.layer.mask = revealMask
                 setupPrompt()

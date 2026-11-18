@@ -148,13 +148,15 @@ final class HomeViewController: UIViewController, DSWideLayoutFullWidth {
             }
         }
 
-        /// New Year art (Assets.xcassets/Xmas) when present, otherwise the regular card.
+        /// New Year art (Assets.xcassets/Xmas) when present, otherwise the regular card. As in Figma, the Exterior and
+        /// Garden cards on the other Homes show the same houses/gardens as those Homes' heroes.
         var image: UIImage? {
+            let focus = HomeFocus.current
             let xmas: String?
             switch self {
-            case .interior: xmas = nil
-            case .exterior: xmas = "xmas_card_exterior"
-            case .garden: xmas = "xmas_card_garden"
+            case .interior: xmas = "xmas_card_interior"
+            case .exterior: xmas = focus == .garden ? "xmas_card_exterior_alt" : "xmas_card_exterior"
+            case .garden: xmas = focus == .exterior ? "xmas_card_garden_alt" : "xmas_card_garden"
             case .reference: xmas = "xmas_card_reference"
             }
             return xmas.flatMap { UIImage(named: $0) } ?? UIImage(named: imageName)
@@ -911,8 +913,8 @@ enum HomeFocus: String {
     var beforeImage: UIImage? {
         switch self {
         case .interior: return UIImage(named: "xmas_home_hero_before") ?? UIImage(named: "home_hero_before")
-        case .exterior: return UIImage(named: "ob_2_before_image")
-        case .garden: return UIImage(named: "ob_3_before_image")
+        case .exterior: return UIImage(named: "xmas_home_exterior_before") ?? UIImage(named: "ob_2_before_image")
+        case .garden: return UIImage(named: "xmas_home_garden_before") ?? UIImage(named: "ob_3_before_image")
         case .surfaces: return UIImage(named: "ob_tool_walls_before")
         }
     }
@@ -920,8 +922,8 @@ enum HomeFocus: String {
     var afterImage: UIImage? {
         switch self {
         case .interior: return UIImage(named: "xmas_home_hero_after") ?? UIImage(named: "home_hero_after")
-        case .exterior: return UIImage(named: "ob_2_after_image")
-        case .garden: return UIImage(named: "ob_3_after_image")
+        case .exterior: return UIImage(named: "xmas_home_exterior_after") ?? UIImage(named: "ob_2_after_image")
+        case .garden: return UIImage(named: "xmas_home_garden_after") ?? UIImage(named: "ob_3_after_image")
         case .surfaces: return UIImage(named: "ob_tool_walls_after")
         }
     }
