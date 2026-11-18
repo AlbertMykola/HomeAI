@@ -9,7 +9,7 @@ import UIKit
 
 enum StyleInteriorType: CaseIterable {
     
-    case noStyle,custom, minimalist, classic, modern, glam, marble, japanese, chinese, scandinavian, loft, contemporary, industrial, hottic, bohemian, wabiSabi, vintage, pink, halloween, cartoon, medieval, artDeco, rustic, baroque, cyberpunk, rainbow, wood, farmhouse, creepy, chocolate, mediterranean, tropical
+    case noStyle,custom, minimalist, classic, modern, glam, marble, japanese, chinese, scandinavian, loft, contemporary, industrial, hottic, bohemian, wabiSabi, vintage, pink, halloween, cartoon, medieval, artDeco, rustic, baroque, cyberpunk, rainbow, wood, farmhouse, creepy, chocolate, mediterranean, tropical, newYear, japandi
     
     var image: String {
         switch self {
@@ -46,7 +46,29 @@ enum StyleInteriorType: CaseIterable {
         case .wood: "wood_interior_style_image.png"
         case .creepy: "creepy_interior_style_image.png"
         case .chocolate: "chocolate_interior_style_image.png"
+        case .newYear: "xmas_style_new_year.jpg"
+        case .japandi: "xmas_style_japandi.jpg"
         }
+    }
+
+    /// Wizard tile art (Figma A/04 W3, Assets.xcassets/Styles) where it exists, otherwise the catalog image.
+    var wizardImage: String {
+        let figma: String?
+        switch self {
+        case .modern: figma = "modern"
+        case .scandinavian: figma = "scandinavian"
+        case .contemporary: figma = "contemporary"
+        case .industrial: figma = "industrial"
+        case .bohemian: figma = "bohemian"
+        case .wabiSabi: figma = "wabi_sabi"
+        case .mediterranean: figma = "mediterranean"
+        case .farmhouse: figma = "farmhouse"
+        case .artDeco: figma = "art_deco"
+        case .loft: figma = "loft"
+        default: figma = nil
+        }
+        if let figma, UIImage(named: "xmas_style_\(figma)") != nil { return "xmas_style_\(figma).jpg" }
+        return image
     }
     
     var name: String {
@@ -70,6 +92,8 @@ enum StyleInteriorType: CaseIterable {
         case .farmhouse: "Farmhouse".localized
         case .mediterranean: "Mediterranean".localized
         case .tropical: "Tropical".localized
+        case .newYear: "New Year".localized
+        case .japandi: "Japandi".localized
         case .noStyle: "No Style".localized
         case .custom: "Custom".localized
         case .glam: "Glam".localized
@@ -120,6 +144,8 @@ enum StyleInteriorType: CaseIterable {
         case .chocolate: "warm chocolate-toned"
         case .mediterranean: "Mediterranean"
         case .tropical: "tropical"
+        case .newYear: "festive New Year and Christmas"
+        case .japandi: "Japandi"
         }
     }
     
@@ -157,6 +183,8 @@ enum StyleInteriorType: CaseIterable {
         case .chocolate: "Layer cocoa and espresso browns, warm cream, rich timber, tactile upholstery and soft amber light."
         case .mediterranean: "Limewash textures, terracotta, natural timber, woven fibers and restrained blue or olive accents."
         case .tropical: "Rattan and timber furniture, breathable textiles, lush plant accents, greens and warm daylight."
+        case .newYear: "Bright daytime festive New Year and Christmas decor: a decorated Christmas tree, garlands, wreaths, warm string lights, candles and wrapped gifts, layered on cozy furniture; keep the room layout and openings, daylight scene, not night."
+        case .japandi: "Japanese-Scandinavian blend: low light-oak furniture, clean lines, linen and paper textures, warm neutrals, a few sculptural plants and soft diffused light."
         }
     }
 
@@ -169,6 +197,8 @@ enum StyleInteriorType: CaseIterable {
         case .rustic, .farmhouse, .mediterranean: return "golden hour"
         case .vintage, .bohemian: return "evening warm"
         case .tropical: return "bright daylight"
+        case .newYear: return "bright daylight"
+        case .japandi: return "soft daylight"
         case .chinese: return "daylight"
         case .hottic: return "golden hour"
         case .noStyle: return "daylight"

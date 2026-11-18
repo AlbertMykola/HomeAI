@@ -17,7 +17,7 @@ final class WizardStyleViewController: WizardStepViewController {
         let style: WizardSession.Style?   // nil = Custom tile
         let title: String
         let imagePath: String?
-        let popular: Bool
+        let badge: String?
     }
 
     private var filter: Filter = .all
@@ -33,6 +33,7 @@ final class WizardStyleViewController: WizardStepViewController {
             chip.subviews.first?.subviews.compactMap { $0 as? UILabel }.first?.text = chipTitles[index].localized
             chip.accessibilityLabel = chipTitles[index].localized
         }
+        configureSeasonalChip()
 
         collectionView.dataSource = self
         collectionView.delegate = self
@@ -45,6 +46,8 @@ final class WizardStyleViewController: WizardStepViewController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        let iconSide = OnboardingLayout(size: view.dsLayoutSize).value(18)
+        seasonalIconSize.forEach { if abs($0.constant - iconSide) > 0.5 { $0.constant = iconSide } }
         if let layout = collectionView.collectionViewLayout as? UICollectionViewFlowLayout {
             let metrics = OnboardingLayout(size: view.dsLayoutSize)
             // 3 columns at iPhone width; wider windows (Duo portrait 629 pt, Figma Duo/P/04 W3) fit 5 at the same size.
@@ -71,41 +74,73 @@ final class WizardStyleViewController: WizardStepViewController {
     }
 
     private var sortedChips: [DSChipControl] { filterChips.sorted { $0.tag < $1.tag } }
+    private var seasonalIconSize: [NSLayoutConstraint] = []
+
+    /// Figma A/04 W3: "Seasonal" is the 2nd chip and carries a clay tree icon (18 pt, 4 pt before the label).
+    private func configureSeasonalChip() {
+        guard let chip = filterChips.first(where: { $0.tag == Filter.seasonal.rawValue }) else { return }
+        if let row = chip.superview as? UIStackView, let index = row.arrangedSubviews.firstIndex(of: chip), index != 1 {
+            row.removeArrangedSubview(chip)
+            row.insertArrangedSubview(chip, at: 1)
+        }
+        guard let content = chip.subviews.first as? UIStackView,
+              let tree = UIImage(named: "xmas_style_chip_tree") else { return }
+        let icon = UIImageView(image: tree)
+        icon.contentMode = .scaleAspectFit
+        icon.translatesAutoresizingMaskIntoConstraints = false
+        seasonalIconSize = [icon.widthAnchor.constraint(equalToConstant: 18), icon.heightAnchor.constraint(equalToConstant: 18)]
+        NSLayoutConstraint.activate(seasonalIconSize)
+        content.insertArrangedSubview(icon, at: 0)
+        content.setCustomSpacing(4, after: icon)
+    }
 
     // MARK: Data
 
     private func reloadItems() {
-        var list: [Item] = [Item(style: nil, title: "Custom".localized, imagePath: nil, popular: false)]
+        var list: [Item] = [Item(style: nil, title: "Your own".localized, imagePath: nil, badge: nil)]
+        let popular = "Popular".localized
         switch session.option {
         case .exterior:
             list += StyleExteriorType.allCases.filter { $0 != .noStyle && $0 != .custom && matches(exterior: $0) }
-                .map { Item(style: .exterior($0), title: $0.name, imagePath: $0.image, popular: [.modern, .contemporary].contains($0)) }
+                .map { Item(style: .exterior($0), title: $0.name, imagePath: $0.image,
+                           badge: [.modern, .contemporary].contains($0) ? popular : nil) }
         case .garden:
             list += GardenType.allCases.filter { $0 != .noStyle && $0 != .custom && matches(garden: $0) }
-                .map { Item(style: .garden($0), title: $0.name, imagePath: $0.icon, popular: [.cozy, .frontGarden].contains($0)) }
+                .map { Item(style: .garden($0), title: $0.name, imagePath: $0.icon,
+                           badge: [.cozy, .frontGarden].contains($0) ? popular : nil) }
         default:
             list += Self.interiorOrder.filter(matches(interior:))
-                .map { Item(style: .interior($0), title: $0.name, imagePath: $0.image, popular: Self.popularInterior.contains($0)) }
+                .map { Item(style: .interior($0), title: $0.name, imagePath: $0.wizardImage, badge: Self.badge(for: $0)) }
         }
         items = list
         collectionView.reloadData()
     }
 
-    private static let popularInterior: [StyleInteriorType] = [.modern, .japanese, .scandinavian, .minimalist]
+    private static let popularInterior: [StyleInteriorType] = [.modern, .japandi, .scandinavian, .minimalist]
+    /// Figma A/04 W3 order; app styles not in the design follow.
     private static var interiorOrder: [StyleInteriorType] {
-        let first: [StyleInteriorType] = [.modern, .japanese, .scandinavian, .contemporary, .industrial, .bohemian,
+        let first: [StyleInteriorType] = [.newYear, .modern, .japandi, .scandinavian, .contemporary, .industrial, .bohemian,
                                           .wabiSabi, .mediterranean, .farmhouse, .artDeco, .loft]
         let rest = StyleInteriorType.allCases.filter { !first.contains($0) && $0 != .noStyle && $0 != .custom }
         return first + rest
+    }
+
+    /// Figma: "Seasonal" on New Year, "Popular" on Modern only.
+    private static func badge(for style: StyleInteriorType) -> String? {
+        switch style {
+        case .newYear: return "Seasonal".localized
+        case .modern: return "Popular".localized
+        default: return nil
+        }
     }
 
     private func matches(interior s: StyleInteriorType) -> Bool {
         switch filter {
         case .all: return true
         case .popular: return Self.popularInterior.contains(s) || [.contemporary, .industrial].contains(s)
-        case .cozy: return [.bohemian, .farmhouse, .rustic, .wood, .vintage, .wabiSabi, .chocolate, .mediterranean].contains(s)
-        case .minimal: return [.minimalist, .japanese, .scandinavian, .contemporary, .wabiSabi, .modern].contains(s)
-        case .seasonal: return [.halloween, .creepy, .tropical, .pink, .cartoon].contains(s)
+        case .cozy: return [.newYear, .bohemian, .farmhouse, .rustic, .wood, .vintage, .wabiSabi, .chocolate, .mediterranean].contains(s)
+        case .minimal: return [.minimalist, .japandi, .japanese, .scandinavian, .contemporary, .wabiSabi, .modern].contains(s)
+        case .seasonal: return [.newYear, .halloween, .creepy, .tropical, .pink, .cartoon].contains(s)
         }
     }
 
@@ -192,7 +227,7 @@ extension WizardStyleViewController: UICollectionViewDataSource, UICollectionVie
         if item.style == nil {
             cell.configureCustom(title: item.title, chosen: { if case .custom = session.style { return true }; return false }())
         } else {
-            cell.configure(title: item.title, imagePath: item.imagePath, popular: item.popular,
+            cell.configure(title: item.title, imagePath: item.imagePath, badge: item.badge,
                            chosen: item.style == session.style)
         }
         return cell
