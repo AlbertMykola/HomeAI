@@ -54,7 +54,12 @@ final class WizardStyleViewController: WizardStepViewController {
             let columns: CGFloat = collectionView.bounds.width >= 560 ? 5 : 3
             let width = floor((collectionView.bounds.width - metrics.value(40) - metrics.value(13) * (columns - 1)) / columns)
             layout.minimumLineSpacing = metrics.value(16)
-            let size = CGSize(width: width, height: width * 136 / 109 + metrics.value(23))
+            // Title row below the tile: 6 pt gap + one line of the title at its scaled size (semibold when chosen).
+            // On the closed Duo the font scales up more than the fixed 23 pt allowance, which clipped the label.
+            let titleFont = DS.Font.geologica(.semiBold, CGFloat(13).scaledByHeight(height: 852 * metrics.scale))
+            let tileHeight = max(width * 136 / 109, metrics.value(136))
+            let height = max(width * 136 / 109 + metrics.value(23), tileHeight + metrics.value(6) + titleFont.lineHeight)
+            let size = CGSize(width: width, height: height)
             if layout.itemSize != size { layout.itemSize = size }
         }
     }
