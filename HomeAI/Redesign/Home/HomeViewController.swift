@@ -217,12 +217,13 @@ final class HomeViewController: UIViewController, DSWideLayoutFullWidth {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         updateXmasDecorationOffsets()
+        let hatHeadroom = updateHatHeadroom()
         // Portrait: the content starts under the pinned hero and scrolls behind it.
         // Hero ends 12 pt above the hinge (screen centre); the stack's own top offset is 59 pt.
         // UIKit adds its own safe-area inset on top of contentInset, so subtract it.
         let systemTop = scrollView.adjustedContentInset.top - scrollView.contentInset.top
         let inset = arrangement == .portrait
-            ? max(0, view.bounds.midY - 12 + 16 - 59 - scrollView.frame.minY - systemTop) : 0
+            ? max(0, view.bounds.midY - 12 + 16 - 59 - scrollView.frame.minY - systemTop) : hatHeadroom
         if abs(scrollView.contentInset.top - inset) > 0.5 {
             scrollView.contentInset.top = inset
             scrollView.verticalScrollIndicatorInsets.top = inset
@@ -426,6 +427,24 @@ final class HomeViewController: UIViewController, DSWideLayoutFullWidth {
         host.addSubview(art)
         xmasDecorations.append(XmasDecoration(host: host, anchor: anchor, leading: leading,
                                               offsetX: offset.x, fromTextEnd: fromTextEnd))
+    }
+
+    /// Header top = safe area top (storyboard). Where the safe area has no top inset (iPhone Duo landscape,
+    /// closed screen) the hat would poke above the screen, so the header row moves down just enough
+    /// for the hat to fit with 2 pt to spare. With a status bar (iPhone portrait) nothing changes.
+    /// The content below moves down by the same amount (returned) so the header doesn't cover it.
+    @discardableResult
+    private func updateHatHeadroom() -> CGFloat {
+        guard hatDecoration != nil,
+              let headerTop = view.constraints.first(where: { $0.identifier == "ds.reference.5bd3-4a2a-7c97" })
+        else { return 0 }
+        // The hat reaches 24.5 pt above the logo label's top (Figma: hat bounds y 48, logo frame y 72.5).
+        let hatReach: CGFloat = 24.5
+        let logoTopInHeader = logoLabel.convert(logoLabel.bounds, to: headerView).minY
+        let hatTopOnScreen = view.safeAreaInsets.top + logoTopInHeader - hatReach
+        let shift = max(0, 2 - hatTopOnScreen)
+        if abs(headerTop.constant - shift) > 0.5 { headerTop.constant = shift }
+        return shift
     }
 
     /// Moves Santa and the gift to the end of their title's text (the label itself may be wider than the text).
