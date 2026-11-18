@@ -368,41 +368,36 @@ final class HomeViewController: UIViewController, DSWideLayoutFullWidth {
         heroClipView.addGestureRecognizer(tap)
         heroClipView.isAccessibilityElement = false
         heroTitleLabel.accessibilityTraits = .header
+        // Figma A/03/H1: no subtitle under the hero title; the title sits 5 pt above the button row.
+        heroSubtitleLabel.isHidden = true
+        (heroTextStack.superview as? UIStackView)?.setCustomSpacing(5, after: heroTextStack)
     }
 
     // MARK: New Year decorations
 
     /// Santa hat on the logo, Santa next to "Quick edits", gift next to "Recent projects" (Figma A/03/H1).
-    /// The art has a white background and is drawn with multiply blending, like in Figma. Core Animation
-    /// blends a layer only with its superlayer's content, so the art lives directly in the root view
-    /// (which holds the whole screen behind it) and follows its anchor label in `layoutXmasDecorations()`.
+    /// The art is a transparent PNG (subject lifted from the Figma export), so it reads in light and dark mode.
+    /// Each one sits next to its label's container (outside the sections that fade in) and follows the label
+    /// in `layoutXmasDecorations()`; Santa and the gift scroll with the content.
     private func configureXmasDecorations() {
         if let hat = UIImage(named: "xmas_deco_santa_hat") {
-            // White backing under the fur brim, so the black "R" doesn't show through the multiplied fur.
-            let brim = UIView(frame: CGRect(x: 0, y: 0, width: 24.5, height: 9))
-            brim.backgroundColor = .white
-            brim.layer.cornerRadius = 4.5
-            let art = makeMultiplyImageView(hat, size: 34)
-            view.insertSubview(brim, aboveSubview: headerView)
-            view.insertSubview(art, aboveSubview: brim)
-            // Figma: hat corner at logo frame + (-21, -6.55), 31.86° counter-clockwise;
-            // brim corner at logo frame + (-8, 6.28), 21° counter-clockwise.
-            addXmasDecoration(XmasDecoration(view: brim, anchor: logoLabel, offset: CGPoint(x: -8, y: 6.28),
-                                             fromTextEnd: false, angle: -21, entranceDelay: 0.05, entranceDy: 8))
+            let art = makeDecorationImageView(hat, size: 34)
+            headerView.insertSubview(art, aboveSubview: logoLabel)
+            // Figma: corner at logo frame + (-21, -6.55), rotated 31.86° counter-clockwise around it.
             addXmasDecoration(XmasDecoration(view: art, anchor: logoLabel, offset: CGPoint(x: -21, y: -6.55),
                                              fromTextEnd: false, angle: -31.86, entranceDelay: 0.05, entranceDy: 8))
         }
-        // Scrolling content goes under the header, so these sit below it. Offsets are from the end of the
-        // label's text width, matched to Figma at 3x: Santa 7 pt above "Quick edits", gift 4 pt above "Recent projects".
-        if let santa = UIImage(named: "xmas_deco_santa") {
-            let art = makeMultiplyImageView(santa, size: 34)
-            view.insertSubview(art, belowSubview: headerView)
+        // Offsets are from the end of the label's text width, matched to Figma at 3x:
+        // Santa 7 pt above "Quick edits", gift 4 pt above "Recent projects".
+        if let santa = UIImage(named: "xmas_deco_santa"), let content = quickHeaderView.superview {
+            let art = makeDecorationImageView(santa, size: 34)
+            content.addSubview(art)
             addXmasDecoration(XmasDecoration(view: art, anchor: quickTitleLabel, offset: CGPoint(x: 4, y: -7),
                                              fromTextEnd: true, angle: 0, entranceDelay: 0.75, entranceDy: 8))
         }
-        if let gift = UIImage(named: "xmas_deco_gift") {
-            let art = makeMultiplyImageView(gift, size: 32)
-            view.insertSubview(art, belowSubview: headerView)
+        if let gift = UIImage(named: "xmas_deco_gift"), let content = recentSectionView.superview {
+            let art = makeDecorationImageView(gift, size: 32)
+            content.addSubview(art)
             addXmasDecoration(XmasDecoration(view: art, anchor: recentTitleLabel, offset: CGPoint(x: 3.7, y: -4),
                                              fromTextEnd: true, angle: 0, entranceDelay: 1.17, entranceDy: 10))
         }
@@ -414,14 +409,13 @@ final class HomeViewController: UIViewController, DSWideLayoutFullWidth {
         xmasDecorations.append(deco)
     }
 
-    private func makeMultiplyImageView(_ image: UIImage, size: CGFloat) -> UIImageView {
+    private func makeDecorationImageView(_ image: UIImage, size: CGFloat) -> UIImageView {
         let art = UIImageView(image: image)
         art.contentMode = .scaleAspectFill
         art.clipsToBounds = true
         art.frame = CGRect(x: 0, y: 0, width: size, height: size)
         art.isUserInteractionEnabled = false
         art.isAccessibilityElement = false
-        art.layer.compositingFilter = "multiplyBlendMode"
         return art
     }
 
@@ -429,22 +423,18 @@ final class HomeViewController: UIViewController, DSWideLayoutFullWidth {
     private func layoutXmasDecorations() {
         for deco in xmasDecorations {
             let label = deco.anchor
-            let frame = label.convert(label.bounds, to: view)
+            guard let container = deco.view.superview else { continue }
+            let frame = label.convert(label.bounds, to: container)
             let textWidth = deco.fromTextEnd ? min(label.intrinsicContentSize.width, label.bounds.width) : 0
             let corner = CGPoint(x: frame.minX + textWidth + deco.offset.x, y: frame.minY + deco.offset.y)
             deco.view.layer.position = corner
-            deco.view.isHidden = label.isHidden || label.window == nil || !isVisibleInHierarchy(label)
-            // Clip to the scroll view's viewport (the header and tab bar cover the rest).
-            if deco.anchor !== logoLabel {
-                let viewport = scrollView.convert(scrollView.bounds, to: view)
-                if !viewport.intersects(deco.view.frame) { deco.view.isHidden = true }
-            }
+            deco.view.isHidden = !isVisibleInHierarchy(label, below: container)
         }
     }
 
-    private func isVisibleInHierarchy(_ view: UIView) -> Bool {
+    private func isVisibleInHierarchy(_ view: UIView, below container: UIView) -> Bool {
         var current: UIView? = view
-        while let v = current, v !== self.view {
+        while let v = current, v !== container {
             if v.isHidden { return false }
             current = v.superview
         }
@@ -797,7 +787,6 @@ final class HomeViewController: UIViewController, DSWideLayoutFullWidth {
 extension HomeViewController: UIScrollViewDelegate {
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         guard scrollView === self.scrollView else { return }
-        layoutXmasDecorations()
         let y = scrollView.contentOffset.y + scrollView.adjustedContentInset.top
         let progress = min(max((y - 20) / 20, 0), 1)
         headerBackgroundView.alpha = progress
