@@ -2,36 +2,38 @@ import Adapty
 import Foundation
 import Sentry
 
-/// Deep links of App Store In-App Events: `rehomely://event/<event_id>?source=app_store_event`.
+/// One deep link for every App Store In-App Event: `rehomely://app-event` (the same URL in each event in ASC).
 ///
-/// Opening one only records where the user came from; navigation stays the normal launch (splash, onboarding or Home).
-/// The event id is kept for 24 h so the paywall funnel and generations can be attributed to the event.
+/// An id is optional and only kept for compatibility: `rehomely://app-event?id=<id>`, `rehomely://event/<id>`.
+/// Opening the link only records where the user came from; navigation stays the normal launch (splash, onboarding
+/// or Home). For 24 h after the open the paywall funnel and generations carry `from_app_event = true`.
 enum AppEventLink {
     static let scheme = "rehomely"
+    private static let hosts: Set<String> = ["app-event", "event"]
     private static let attributionWindow: TimeInterval = 24 * 60 * 60
     private static let eventIDKey = "app_event_link.event_id"
     private static let openedAtKey = "app_event_link.opened_at"
 
     struct Parsed: Equatable {
-        let eventID: String
+        let eventID: String?
         let source: String
         let path: String
     }
 
-    /// The event id of an event link opened during the last 24 h.
-    static var activeEventID: String? {
-        let defaults = UserDefaults.standard
-        guard let id = defaults.string(forKey: eventIDKey) else { return nil }
-        let openedAt = defaults.double(forKey: openedAtKey)
-        guard openedAt > 0, Date().timeIntervalSince1970 - openedAt < attributionWindow else { return nil }
-        return id
+    /// True for 24 h after an event link was opened.
+    static var isActive: Bool {
+        let openedAt = UserDefaults.standard.double(forKey: openedAtKey)
+        return openedAt > 0 && Date().timeIntervalSince1970 - openedAt < attributionWindow
     }
 
-    /// Adds `app_event_id` while an event link is active.
+    /// Adds `from_app_event = true` (and `app_event_id` when the link had one) while an event link is active.
     static func attributed(_ properties: [String: Any]) -> [String: Any] {
-        guard let id = activeEventID, properties["app_event_id"] == nil else { return properties }
+        guard isActive else { return properties }
         var result = properties
-        result["app_event_id"] = id
+        result["from_app_event"] = true
+        if let id = UserDefaults.standard.string(forKey: eventIDKey), result["app_event_id"] == nil {
+            result["app_event_id"] = id
+        }
         return result
     }
 
@@ -41,24 +43,27 @@ enum AppEventLink {
         guard let link = parse(url) else { return false }
         let defaults = UserDefaults.standard
         let didShowOnboarding: Bool? = UserDefaultsManager.shared.getValue(forKey: Constants.Keys.didShowOnboarding)
-        let isFirstLaunch = didShowOnboarding != true
-        defaults.set(link.eventID, forKey: eventIDKey)
         defaults.set(Date().timeIntervalSince1970, forKey: openedAtKey)
+        if let id = link.eventID {
+            defaults.set(id, forKey: eventIDKey)
+        } else {
+            defaults.removeObject(forKey: eventIDKey)
+        }
 
-        let properties: [String: Any] = [
+        var properties: [String: Any] = [
             "source": link.source,
-            "event_id": link.eventID,
             "path": link.path,
             "launch": coldStart ? "cold" : "warm",
-            "is_first_launch": isFirstLaunch,
+            "is_first_launch": didShowOnboarding != true,
         ]
+        if let id = link.eventID { properties["event_id"] = id }
         AmplitudeService.shared.logRedesignEvent("deeplink_open", properties: properties)
         #if DEBUG
         NSLog("[AppEventLink] deeplink_open %@", String(describing: properties))
         #endif
 
         let crumb = Breadcrumb(level: .info, category: "deeplink")
-        crumb.message = "app_event \(link.eventID)"
+        crumb.message = "app_event"
         crumb.data = properties
         SentrySDK.addBreadcrumb(crumb)
 
@@ -66,16 +71,16 @@ enum AppEventLink {
         return true
     }
 
-    /// `rehomely://event/<id>` (also `rehomely://event?id=<id>`). Anything else is ignored.
     static func parse(_ url: URL) -> Parsed? {
-        guard url.scheme?.lowercased() == scheme, url.host?.lowercased() == "event" else { return nil }
+        guard url.scheme?.lowercased() == scheme, let host = url.host?.lowercased(), hosts.contains(host) else {
+            return nil
+        }
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         func query(_ name: String) -> String? { items.first { $0.name == name }?.value }
-        let rawID = url.pathComponents.first { $0 != "/" } ?? query("id") ?? ""
-        guard let eventID = sanitized(rawID) else { return nil }
+        let eventID = sanitized(query("id") ?? url.pathComponents.first { $0 != "/" } ?? "")
         return Parsed(eventID: eventID,
                       source: sanitized(query("source") ?? "") ?? "app_store_event",
-                      path: "event/\(eventID)")
+                      path: eventID.map { "\(host)/\($0)" } ?? host)
     }
 
     /// Lower-case `[a-z0-9_-]`, at most 40 characters (also fits Adapty custom attribute limits).
@@ -86,13 +91,15 @@ enum AppEventLink {
     }
 
     @MainActor
-    private static func saveToAdapty(eventID: String) async {
+    private static func saveToAdapty(eventID: String?) async {
         await AdaptyService.shared.awaitUserReady()
         do {
-            let params = try AdaptyProfileParameters.Builder()
-                .with(customAttribute: eventID, forKey: "last_app_event")
-                .build()
-            try await Adapty.updateProfile(params: params)
+            var builder = try AdaptyProfileParameters.Builder()
+                .with(customAttribute: "true", forKey: "from_app_event")
+            if let eventID {
+                builder = try builder.with(customAttribute: eventID, forKey: "last_app_event")
+            }
+            try await Adapty.updateProfile(params: builder.build())
         } catch {
             ErrorReporter.report(error, operation: "adapty_app_event", details: .init(provider: "adapty"))
         }
