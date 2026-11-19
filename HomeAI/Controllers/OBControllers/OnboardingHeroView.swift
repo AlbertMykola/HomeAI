@@ -236,11 +236,17 @@ final class OnboardingHeroView: UIView, UIGestureRecognizerDelegate {
             x = 1 - 0.72 * progress
             visible = min(1, progress * 4)
         } else {
-            let t = (elapsed - 1.6).truncatingRemainder(dividingBy: 2.6)
-            if t < 0.4 { x = 0.28 }
-            else if t < 1.3 { x = 0.28 + 0.44 * ease((t - 0.4) / 0.9) }
-            else if t < 1.7 { x = 0.72 }
-            else { x = 0.72 - 0.44 * ease((t - 1.7) / 0.9) }
+            // Loop: all the way to the left edge (the whole result), hold, back to the middle, hold, again.
+            let lead = elapsed - 1.6
+            if lead < 0.7 {
+                x = 0.28 * (1 - ease(lead / 0.7))
+            } else {
+                let t = (lead - 0.7).truncatingRemainder(dividingBy: 2.9)
+                if t < 0.7 { x = 0 }
+                else if t < 1.6 { x = 0.5 * ease((t - 0.7) / 0.9) }
+                else if t < 2.0 { x = 0.5 }
+                else { x = 0.5 * (1 - ease((t - 2.0) / 0.9)) }
+            }
         }
         revealFraction = x
         revealMask.frame = CGRect(x: 0, y: 0, width: bounds.width * x, height: imageHeight)
@@ -251,8 +257,10 @@ final class OnboardingHeroView: UIView, UIGestureRecognizerDelegate {
             geometry.setFrame(icon, CGRect(x: CGFloat(index == 0 ? 7 : 22) * s, y: 14.5 * s, width: 15 * s, height: 15 * s))
             icon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 11 * s, weight: .semibold)
         }
-        divider.alpha = visible
-        handle.alpha = visible
+        // At the left edge the line and handle slide out instead of sitting half-clipped.
+        let edge = min(1, max(0, bounds.width * x / (22 * s)))
+        divider.alpha = visible * edge
+        handle.alpha = visible * edge
         afterLabel.alpha = visible
         for label in [beforeLabel!, afterLabel!] {
             label.font = DS.Font.geologica(.medium, 13 * s)
@@ -260,6 +268,10 @@ final class OnboardingHeroView: UIView, UIGestureRecognizerDelegate {
             let width = label.intrinsicContentSize.width + 24 * s
             geometry.setFrame(label, CGRect(x: label === beforeLabel ? 16 * s : contentWidth - 16 * s - width,
                                  y: panelTop - 56 * s, width: width, height: 28 * s))
+            if label === beforeLabel {
+                // "Before" goes once the line has covered it: no label over the finished result.
+                label.alpha = min(1, max(0, (bounds.width * x - 16 * s) / width))
+            }
         }
     }
 
