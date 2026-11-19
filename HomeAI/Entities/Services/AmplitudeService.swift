@@ -18,15 +18,17 @@ final class AmplitudeService {
         #if DEBUG
         AppQA.record(event.event, properties: event.properties ?? [:])
         #endif
+        // generation_started carries the App Store event id for 24 h after an event deep link.
+        let eventProperties = event.event == "generation_started" ? AppEventLink.attributed(event.properties ?? [:]) : event.properties
         // Відправка івенту до Amplitude
-        if let properties = event.properties {
+        if let properties = eventProperties, !properties.isEmpty {
             amplitude.track(eventType: event.event, eventProperties: properties)
         } else {
             amplitude.track(eventType: event.event)
         }
         // Відправка івенту до Firebase
         if !Self.isTestingBuild {
-            if let props = event.properties {
+            if let props = eventProperties, !props.isEmpty {
                 Analytics.logEvent(event.event, parameters: firebaseParameters(from: props))
             } else {
                 Analytics.logEvent(event.event, parameters: nil)
@@ -48,7 +50,7 @@ final class AmplitudeService {
     /// Stable snake_case events for the purchase funnel. Keep the legacy events above
     /// until dashboards have migrated; those events do not distinguish trials.
     func logPaywallEvent(_ name: String, properties: [String: Any]) {
-        var payload = properties
+        var payload = AppEventLink.attributed(properties)
         payload["event_schema_version"] = 2
         payload["app_version"] = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "unknown"
         payload["build_number"] = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "unknown"

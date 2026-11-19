@@ -63,6 +63,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             handle(shortcutItem: shortcutItem)
         }
 
+        connectionOptions.urlContexts.forEach { AppEventLink.handle($0.url, coldStart: true) }
         AppsFlyerService.shared.handle(connectionOptions: connectionOptions)
     }
 
@@ -171,6 +172,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        URLContexts.forEach { AppEventLink.handle($0.url, coldStart: false) }
         AppsFlyerService.shared.handle(openURLContexts: URLContexts)
     }
 }
