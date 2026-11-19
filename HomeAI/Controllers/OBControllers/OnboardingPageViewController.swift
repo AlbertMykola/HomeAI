@@ -2,7 +2,8 @@ import UIKit
 
 final class OnboardingPageViewController: UIViewController, OBPageChild {
     enum Page: Int {
-        case room, tools, words
+        // Order = position in the pager (the stepper shows rawValue): O1 room, O2 own words, O3 tools.
+        case room, words, tools
         var title: String { "onboarding_\(self)_title".localized }
         var subtitle: String { "onboarding_\(self)_subtitle".localized }
     }

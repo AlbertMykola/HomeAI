@@ -35,8 +35,8 @@ final class OBPageViewController: UIViewController, UIScrollViewDelegate, OBPage
     private lazy var pages: [UIViewController] = {
         let vcs: [UIViewController] = [
             OnboardingPageViewController.make(page: .room),
-            OnboardingPageViewController.make(page: .tools),
             OnboardingPageViewController.make(page: .words),
+            OnboardingPageViewController.make(page: .tools),
             AppStoryboard.instantiate(OnboardingGoalViewController.self)
         ]
         vcs.forEach { ($0 as? OBPageChild)?.obDelegate = self }
@@ -161,7 +161,9 @@ final class OBPageViewController: UIViewController, UIScrollViewDelegate, OBPage
         guard lastReportedIndex != currentIndex else { return }
         lastReportedIndex = currentIndex
         guard !OnboardingPreview.enabled || AppQA.enabled else { return }
-        AmplitudeService.shared.logRedesignEvent("onboarding_step", properties: ["step": currentIndex + 1])
+        // "step" is the position; "screen" names the content so funnels stay comparable when the order changes.
+        let screen = (pages[currentIndex] as? OnboardingPageViewController).map { "\($0.page)" } ?? "goal"
+        AmplitudeService.shared.logRedesignEvent("onboarding_step", properties: ["step": currentIndex + 1, "screen": screen])
     }
 
     // MARK: - OBPageChildDelegate
