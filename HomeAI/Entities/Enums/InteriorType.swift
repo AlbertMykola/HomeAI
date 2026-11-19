@@ -174,7 +174,7 @@ enum GardenType: CaseIterable {
         case .retro: "Retro".localized
         case .rockery: "Rockery".localized
         case .modern: "Modern".localized
-        case .cottage: "Cottage".localized
+        case .cottage: "Cottage garden style".localized
         }
     }
 

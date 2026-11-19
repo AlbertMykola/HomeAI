@@ -288,8 +288,12 @@ final class OnboardingHeroView: UIView, UIGestureRecognizerDelegate {
         canvas.bringSubviewToFront(cards[index])
     }
 
+    /// The New Year O3 art (snowy house getting lights) types "Add Christmas lights", as in Figma.
+    private static let demoPromptKey = UIImage(named: "xmas_ob_words_after") != nil
+        ? "onboarding_demo_prompt_xmas" : "onboarding_demo_prompt"
+
     private func layoutPrompt() {
-        let text = "onboarding_demo_prompt".localized
+        let text = Self.demoPromptKey.localized
         let t = still ? 5.5 : elapsed.truncatingRemainder(dividingBy: Double(text.count) * 0.035 + 4.3)
         let typingDuration = Double(text.count) * 0.035
         let count = still ? text.count : min(text.count, max(0, Int((t - 0.6) / 0.035)))
