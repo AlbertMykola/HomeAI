@@ -146,3 +146,33 @@ extension UIColor {
                   blue: CGFloat(value & 0xFF) / 255, alpha: 1)
     }
 }
+
+/// Before/after slider loop shared by onboarding O1 and the Home hero: the divider runs to the left edge so the
+/// whole result shows, holds, eases back to the middle, holds, and returns to the edge. Fractions are the visible
+/// share of the "before" image (0 = all "after").
+enum BeforeAfterLoop {
+    static let middle: CGFloat = 0.5
+    static let travel: TimeInterval = 0.9
+    static let edgeHold: TimeInterval = 0.7
+    static let middleHold: TimeInterval = 0.4
+    static var period: TimeInterval { edgeHold + travel + middleHold + travel }
+
+    /// Cosine ease-in-out on 0…1.
+    static func ease(_ value: Double) -> CGFloat {
+        CGFloat((1 - cos(min(1, max(0, value)) * .pi)) / 2)
+    }
+
+    /// Fraction `t` seconds into the loop, which starts as the divider reaches the edge.
+    static func fraction(at t: TimeInterval) -> CGFloat {
+        let t = t.truncatingRemainder(dividingBy: period)
+        if t < edgeHold { return 0 }
+        if t < edgeHold + travel { return middle * ease((t - edgeHold) / travel) }
+        if t < edgeHold + travel + middleHold { return middle }
+        return middle * (1 - ease((t - edgeHold - travel - middleHold) / travel))
+    }
+
+    /// Line and handle fade over the last `fadeWidth` points instead of sitting half-clipped at the edge.
+    static func edgeAlpha(dividerX: CGFloat, fadeWidth: CGFloat) -> CGFloat {
+        min(1, max(0, dividerX / max(fadeWidth, 1)))
+    }
+}

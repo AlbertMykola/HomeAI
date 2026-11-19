@@ -238,15 +238,7 @@ final class OnboardingHeroView: UIView, UIGestureRecognizerDelegate {
         } else {
             // Loop: all the way to the left edge (the whole result), hold, back to the middle, hold, again.
             let lead = elapsed - 1.6
-            if lead < 0.7 {
-                x = 0.28 * (1 - ease(lead / 0.7))
-            } else {
-                let t = (lead - 0.7).truncatingRemainder(dividingBy: 2.9)
-                if t < 0.7 { x = 0 }
-                else if t < 1.6 { x = 0.5 * ease((t - 0.7) / 0.9) }
-                else if t < 2.0 { x = 0.5 }
-                else { x = 0.5 * (1 - ease((t - 2.0) / 0.9)) }
-            }
+            x = lead < 0.7 ? 0.28 * (1 - ease(lead / 0.7)) : BeforeAfterLoop.fraction(at: lead - 0.7)
         }
         revealFraction = x
         revealMask.frame = CGRect(x: 0, y: 0, width: bounds.width * x, height: imageHeight)
@@ -258,7 +250,7 @@ final class OnboardingHeroView: UIView, UIGestureRecognizerDelegate {
             icon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 11 * s, weight: .semibold)
         }
         // At the left edge the line and handle slide out instead of sitting half-clipped.
-        let edge = min(1, max(0, bounds.width * x / (22 * s)))
+        let edge = BeforeAfterLoop.edgeAlpha(dividerX: bounds.width * x, fadeWidth: 22 * s)
         divider.alpha = visible * edge
         handle.alpha = visible * edge
         afterLabel.alpha = visible

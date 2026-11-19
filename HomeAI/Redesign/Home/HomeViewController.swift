@@ -661,7 +661,8 @@ final class HomeViewController: UIViewController, DSWideLayoutFullWidth {
         }
     }
 
-    /// 6 s loop (Figma Motion · 2): hold → +180 pt → −60 pt → back, ease-in-out.
+    /// Shared before/after loop (BeforeAfterLoop): from rest to the left edge so the whole result shows,
+    /// hold, back to the middle, hold, to the edge again. Core Animation runs it; nothing ticks while idle.
     private func startHeroCycle(after delay: TimeInterval) {
         guard !heroAutoCycleStopped, !DS.Motion.reduceMotion else { return }
         stopHeroCycle()
@@ -672,33 +673,43 @@ final class HomeViewController: UIViewController, DSWideLayoutFullWidth {
 
     private func runHeroCycle() {
         guard !heroAutoCycleStopped, view.window != nil else { return }
-        let rest = heroRestingWidth
-        let steps: [(CGFloat, TimeInterval)] = [(rest + heroWidth * 180 / 353, 1.2),
-                                              (rest - heroWidth * 60 / 353, 1.3), (rest, 1.2)]
-        func step(_ index: Int) {
-            guard index < steps.count else {
-                startHeroCycle(after: 2.3)
-                return
-            }
-            let (target, duration) = steps[index]
-            let animator = UIViewPropertyAnimator(duration: duration, curve: .easeInOut) {
+        let loop = BeforeAfterLoop.self
+        // (target fraction, delay before moving): the first leg leaves the resting position at once.
+        let legs: [(CGFloat, TimeInterval)] = [(0, 0), (loop.middle, loop.edgeHold), (0, loop.middleHold)]
+        func leg(_ index: Int) {
+            let (fraction, delay) = legs[index < legs.count ? index : 1 + (index - 1) % 2]
+            let target = heroWidth * fraction
+            let fadeOut = fraction == 0
+            let animator = UIViewPropertyAnimator(duration: loop.travel, curve: .easeInOut) {
                 self.heroBeforeWidthConstraint.constant = target
                 self.heroClipView.layoutIfNeeded()
+                // Line and handle slip out over the last stretch to the edge and come back as it leaves it.
+                UIView.animateKeyframes(withDuration: 0, delay: 0, options: []) {
+                    UIView.addKeyframe(withRelativeStartTime: fadeOut ? 0.75 : 0, relativeDuration: 0.25) {
+                        self.heroDividerView.alpha = fadeOut ? 0 : 1
+                        self.heroHandleView.alpha = fadeOut ? 0 : 1
+                    }
+                }
             }
             animator.addCompletion { position in
                 guard position == .end else { return }
-                step(index + 1)
+                leg(index + 1)
             }
             heroCycleAnimators = [animator]
-            animator.startAnimation()
+            animator.startAnimation(afterDelay: delay)
         }
-        step(0)
+        leg(0)
     }
 
     private func stopHeroCycle() {
         heroCycleWorkItem?.cancel()
         heroCycleAnimators.forEach { $0.stopAnimation(true) }
         heroCycleAnimators.removeAll()
+        // Only undo the loop's own edge fade: the entrance animates the handle in by itself.
+        if heroDividerView.alpha < 1 {
+            heroDividerView.alpha = 1
+            heroHandleView.alpha = 1
+        }
         if !heroAutoCycleStopped {
             heroBeforeWidthConstraint.constant = heroRestingWidth
         }
