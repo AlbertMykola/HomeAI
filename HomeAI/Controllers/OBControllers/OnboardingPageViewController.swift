@@ -119,7 +119,9 @@ final class OnboardingPageViewController: UIViewController, OBPageChild {
         let unfoldedPortrait = isUnfoldedPortrait
         let inset = split || unfoldedPortrait ? layout.value(24) : layout.inset(in: layoutSize.width)
         // Closed Duo: the panel reaches the screen edge, its content keeps clear of the status rail.
-        let rail = isClosedDuo ? view.safeAreaInsets.right : 0
+        // In the pager the scroll view already ends at the rail; a page parked off screen to the right still
+        // reports the rail as its own inset, which squeezed pages 2+ narrower than page 1.
+        let rail = isClosedDuo && !usesParentHorizontalViewport ? view.safeAreaInsets.right : 0
         horizontalInsets.forEach { $0.constant = inset + ($0.firstItem === panelView ? rail : 0) }
         // Reset to the design constants before scaling: repeated layout must be idempotent.
         let scaledConstraints: [(NSLayoutConstraint, CGFloat)] = [
