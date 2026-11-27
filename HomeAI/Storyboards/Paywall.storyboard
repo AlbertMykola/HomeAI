@@ -1276,13 +1276,13 @@
                                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="d63d-4332-76e0">
                                                 <rect key="frame" x="0.0" y="0.0" width="430" height="320" />
                                                 <subviews>
-                                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" image="paywall_before_image" translatesAutoresizingMaskIntoConstraints="NO" id="da54-bbdd-7ded">
+                                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" image="ob_1_before_image" translatesAutoresizingMaskIntoConstraints="NO" id="da54-bbdd-7ded">
                                                         <rect key="frame" x="0.0" y="0.0" width="430" height="320" />
                                                     </imageView>
                                                     <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="b994-2a1c-14dc">
                                                         <rect key="frame" x="0.0" y="0.0" width="201" height="320" />
                                                         <subviews>
-                                                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" image="paywall_after_image" translatesAutoresizingMaskIntoConstraints="NO" id="2231-55a7-7f1e">
+                                                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" image="ob_1_after_image" translatesAutoresizingMaskIntoConstraints="NO" id="2231-55a7-7f1e">
                                                                 <rect key="frame" x="0.0" y="0.0" width="430" height="320" />
                                                             </imageView>
                                                         </subviews>
@@ -2053,8 +2053,8 @@
         <image name="chevron.down" catalog="system" width="128" height="128" />
         <image name="house.lodge" catalog="system" width="128" height="128" />
         <image name="ob_logo" width="96" height="96" />
-        <image name="paywall_after_image" width="864" height="1821" />
-        <image name="paywall_before_image" width="840" height="1871" />
+        <image name="ob_1_after_image" width="864" height="1821" />
+        <image name="ob_1_before_image" width="840" height="1871" />
         <image name="paywall_slider_arrow_icon" width="16" height="16" />
         <image name="pw_checkmark_icon" width="33" height="33" />
         <image name="pw_flash_icon" width="33" height="33" />
