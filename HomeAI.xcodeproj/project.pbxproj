@@ -7,8 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		841810622EEB52800023C777 /* Storage in Frameworks */ = {isa = PBXBuildFile; productRef = 841810612EEB52800023C777 /* Storage */; };
-		841810642EEB52800023C777 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 841810632EEB52800023C777 /* Supabase */; };
 		8438E9C32EB25BAD00DF0127 /* GoogleGenerativeAI in Frameworks */ = {isa = PBXBuildFile; productRef = 8438E9C22EB25BAD00DF0127 /* GoogleGenerativeAI */; };
 		8455E6942E8FEDAB00878679 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 8455E6932E8FEDAB00878679 /* Kingfisher */; };
 		8455E6972E9008C900878679 /* AmplitudeSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 8455E6962E9008C900878679 /* AmplitudeSwift */; };
@@ -17,12 +15,6 @@
 		846000CF2E91394B00546BC9 /* FirebaseAnalyticsCore in Frameworks */ = {isa = PBXBuildFile; productRef = 846000CE2E91394B00546BC9 /* FirebaseAnalyticsCore */; };
 		846000D12E91394B00546BC9 /* FirebaseAnalyticsIdentitySupport in Frameworks */ = {isa = PBXBuildFile; productRef = 846000D02E91394B00546BC9 /* FirebaseAnalyticsIdentitySupport */; };
 		846000D32E91394B00546BC9 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 846000D22E91394B00546BC9 /* FirebaseAuth */; };
-		846000D52E91394B00546BC9 /* FirebaseAuthCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = 846000D42E91394B00546BC9 /* FirebaseAuthCombine-Community */; };
-		846000D92E91394B00546BC9 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 846000D82E91394B00546BC9 /* FirebaseFirestore */; };
-		846000DB2E91394B00546BC9 /* FirebaseFirestoreCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = 846000DA2E91394B00546BC9 /* FirebaseFirestoreCombine-Community */; };
-		846000DD2E91394B00546BC9 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = 846000DC2E91394B00546BC9 /* FirebaseRemoteConfig */; };
-		846000DF2E91394B00546BC9 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 846000DE2E91394B00546BC9 /* FirebaseStorage */; };
-		846000E12E91394B00546BC9 /* FirebaseStorageCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = 846000E02E91394B00546BC9 /* FirebaseStorageCombine-Community */; };
 		84A6C1C42F17DECF00B5327D /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 84A6C1C32F17DECF00B5327D /* Lottie */; };
 		84AF7E032F4A6B1100AF0001 /* AppsFlyerLib-Static in Frameworks */ = {isa = PBXBuildFile; productRef = 84AF7E022F4A6B1100AF0001 /* AppsFlyerLib-Static */; };
 		84B6871B2F3354960076A343 /* FacebookAEM in Frameworks */ = {isa = PBXBuildFile; productRef = 84B6871A2F3354960076A343 /* FacebookAEM */; };
@@ -31,7 +23,6 @@
 		84B687212F3354960076A343 /* FacebookLogin in Frameworks */ = {isa = PBXBuildFile; productRef = 84B687202F3354960076A343 /* FacebookLogin */; };
 		84C476932E7C6B9400629A54 /* Adapty in Frameworks */ = {isa = PBXBuildFile; productRef = 84C476922E7C6B9400629A54 /* Adapty */; };
 		84C8E0032F4C8A0100AF0001 /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = 84C8E0022F4C8A0100AF0001 /* Sentry */; };
-		84D2B4582E758A5100039C35 /* OpenAI in Frameworks */ = {isa = PBXBuildFile; productRef = 84D2B4572E758A5100039C35 /* OpenAI */; };
 		A7D1E2F32F6A1B0000C0FFEE /* AdaptyUI in Frameworks */ = {isa = PBXBuildFile; productRef = A7D1E2F22F6A1B0000C0FFEE /* AdaptyUI */; };
 		AA00000C3000000000000001 /* GoogleGenerativeAI in Frameworks */ = {isa = PBXBuildFile; productRef = 8438E9C22EB25BAD00DF0127 /* GoogleGenerativeAI */; };
 /* End PBXBuildFile section */
@@ -96,32 +87,23 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				846000DB2E91394B00546BC9 /* FirebaseFirestoreCombine-Community in Frameworks */,
 				846000D12E91394B00546BC9 /* FirebaseAnalyticsIdentitySupport in Frameworks */,
 				846000CA2E91369900546BC9 /* AdSupport.framework in Frameworks */,
-				846000DD2E91394B00546BC9 /* FirebaseRemoteConfig in Frameworks */,
 				84B6871F2F3354960076A343 /* FacebookCore in Frameworks */,
 				8455E6942E8FEDAB00878679 /* Kingfisher in Frameworks */,
 				846000CD2E91394B00546BC9 /* FirebaseAnalytics in Frameworks */,
-				841810622EEB52800023C777 /* Storage in Frameworks */,
 				84B687212F3354960076A343 /* FacebookLogin in Frameworks */,
 				846000D32E91394B00546BC9 /* FirebaseAuth in Frameworks */,
-				846000D92E91394B00546BC9 /* FirebaseFirestore in Frameworks */,
-				846000DF2E91394B00546BC9 /* FirebaseStorage in Frameworks */,
-				846000E12E91394B00546BC9 /* FirebaseStorageCombine-Community in Frameworks */,
 				84AF7E032F4A6B1100AF0001 /* AppsFlyerLib-Static in Frameworks */,
 				84C8E0032F4C8A0100AF0001 /* Sentry in Frameworks */,
 				84C476932E7C6B9400629A54 /* Adapty in Frameworks */,
 				A7D1E2F32F6A1B0000C0FFEE /* AdaptyUI in Frameworks */,
 				8455E6972E9008C900878679 /* AmplitudeSwift in Frameworks */,
-				841810642EEB52800023C777 /* Supabase in Frameworks */,
 				84B6871B2F3354960076A343 /* FacebookAEM in Frameworks */,
 				84A6C1C42F17DECF00B5327D /* Lottie in Frameworks */,
 				84B6871D2F3354960076A343 /* FacebookBasics in Frameworks */,
 				8438E9C32EB25BAD00DF0127 /* GoogleGenerativeAI in Frameworks */,
 				846000CF2E91394B00546BC9 /* FirebaseAnalyticsCore in Frameworks */,
-				84D2B4582E758A5100039C35 /* OpenAI in Frameworks */,
-				846000D52E91394B00546BC9 /* FirebaseAuthCombine-Community in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -192,7 +174,6 @@
 			);
 			name = HomeAI;
 			packageProductDependencies = (
-				84D2B4572E758A5100039C35 /* OpenAI */,
 				84C476922E7C6B9400629A54 /* Adapty */,
 				A7D1E2F22F6A1B0000C0FFEE /* AdaptyUI */,
 				84AF7E022F4A6B1100AF0001 /* AppsFlyerLib-Static */,
@@ -203,15 +184,7 @@
 				846000CE2E91394B00546BC9 /* FirebaseAnalyticsCore */,
 				846000D02E91394B00546BC9 /* FirebaseAnalyticsIdentitySupport */,
 				846000D22E91394B00546BC9 /* FirebaseAuth */,
-				846000D42E91394B00546BC9 /* FirebaseAuthCombine-Community */,
-				846000D82E91394B00546BC9 /* FirebaseFirestore */,
-				846000DA2E91394B00546BC9 /* FirebaseFirestoreCombine-Community */,
-				846000DC2E91394B00546BC9 /* FirebaseRemoteConfig */,
-				846000DE2E91394B00546BC9 /* FirebaseStorage */,
-				846000E02E91394B00546BC9 /* FirebaseStorageCombine-Community */,
 				8438E9C22EB25BAD00DF0127 /* GoogleGenerativeAI */,
-				841810612EEB52800023C777 /* Storage */,
-				841810632EEB52800023C777 /* Supabase */,
 				84A6C1C32F17DECF00B5327D /* Lottie */,
 				84B6871A2F3354960076A343 /* FacebookAEM */,
 				84B6871C2F3354960076A343 /* FacebookBasics */,
@@ -428,7 +401,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.4;
+				MARKETING_VERSION = 1.2.5;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -477,7 +450,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.4;
+				MARKETING_VERSION = 1.2.5;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -817,16 +790,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		841810612EEB52800023C777 /* Storage */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 841810602EEB52800023C777 /* XCRemoteSwiftPackageReference "supabase-swift" */;
-			productName = Storage;
-		};
-		841810632EEB52800023C777 /* Supabase */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 841810602EEB52800023C777 /* XCRemoteSwiftPackageReference "supabase-swift" */;
-			productName = Supabase;
-		};
 		8438E9C22EB25BAD00DF0127 /* GoogleGenerativeAI */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 8438E9C12EB25BAD00DF0127 /* XCRemoteSwiftPackageReference "generative-ai-swift" */;
@@ -861,36 +824,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 846000CB2E91394B00546BC9 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseAuth;
-		};
-		846000D42E91394B00546BC9 /* FirebaseAuthCombine-Community */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 846000CB2E91394B00546BC9 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = "FirebaseAuthCombine-Community";
-		};
-		846000D82E91394B00546BC9 /* FirebaseFirestore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 846000CB2E91394B00546BC9 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseFirestore;
-		};
-		846000DA2E91394B00546BC9 /* FirebaseFirestoreCombine-Community */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 846000CB2E91394B00546BC9 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = "FirebaseFirestoreCombine-Community";
-		};
-		846000DC2E91394B00546BC9 /* FirebaseRemoteConfig */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 846000CB2E91394B00546BC9 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseRemoteConfig;
-		};
-		846000DE2E91394B00546BC9 /* FirebaseStorage */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 846000CB2E91394B00546BC9 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseStorage;
-		};
-		846000E02E91394B00546BC9 /* FirebaseStorageCombine-Community */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 846000CB2E91394B00546BC9 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = "FirebaseStorageCombine-Community";
 		};
 		84A6C1C32F17DECF00B5327D /* Lottie */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -931,11 +864,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 84C8E0012F4C8A0100AF0001 /* XCLocalSwiftPackageReference "Vendor/SentryCocoa" */;
 			productName = Sentry;
-		};
-		84D2B4572E758A5100039C35 /* OpenAI */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 84D2B4562E758A5100039C35 /* XCRemoteSwiftPackageReference "OpenAI" */;
-			productName = OpenAI;
 		};
 		A7D1E2F22F6A1B0000C0FFEE /* AdaptyUI */ = {
 			isa = XCSwiftPackageProductDependency;
