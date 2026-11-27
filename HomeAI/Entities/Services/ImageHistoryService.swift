@@ -298,11 +298,15 @@ final class ImageHistoryService {
     
     func loadImage(at storagePath: String) async throws -> UIImage {
         let url = URL(fileURLWithPath: storagePath)
-        let data = try Data(contentsOf: url)
-        guard let image = UIImage(data: data) else {
-            throw NSError(domain: "LocalImageStore", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to decode image at \(storagePath)"])
-        }
-        return image
+        // Read and decode off the caller's thread: `UIImage(data:)` only parses the header, and the JPEG was
+        // then decoded on the main thread at the first commit (App Hang HOMEAI-F on older phones).
+        return try await Task.detached(priority: .userInitiated) {
+            let data = try Data(contentsOf: url)
+            guard let image = UIImage(data: data) else {
+                throw NSError(domain: "LocalImageStore", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to decode image at \(storagePath)"])
+            }
+            return image.decodedForDisplay()
+        }.value
     }
 
     func deleteImage(docId: String) async throws {

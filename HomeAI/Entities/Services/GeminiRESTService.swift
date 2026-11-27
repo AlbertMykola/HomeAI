@@ -226,7 +226,7 @@ final class GeminiRESTService: ImageGenerationService {
         guard let imageData = Data(base64Encoded: base64String) else {
             throw GeminiServiceError.imageDecodingFailed
         }
-        guard let image = UIImage(data: imageData) else {
+        guard let image = UIImage(data: imageData)?.decodedForDisplay() else {
             throw GeminiServiceError.imageDecodingFailed
         }
 

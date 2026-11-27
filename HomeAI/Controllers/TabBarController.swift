@@ -32,6 +32,17 @@ final class TabBarController: UITabBarController {
         view.tintColor = DS.Color.link
         delegate = self
         configureTabItems(viewControllers)
+        configureLegacyBarBackground()
+    }
+
+    /// iOS 15–18: the default scroll-edge appearance is transparent, and the Home scroll view isn't the
+    /// one UIKit tracks, so tab titles sat on top of the content. iOS 26+ draws its own floating glass bar.
+    private func configureLegacyBarBackground() {
+        if #available(iOS 26.0, *) { return }
+        let appearance = UITabBarAppearance()
+        appearance.configureWithDefaultBackground()
+        tabBar.standardAppearance = appearance
+        tabBar.scrollEdgeAppearance = appearance
     }
 
     override var selectedIndex: Int {

@@ -136,7 +136,7 @@ final class OpenAIWorkerImageGenerationService: ImageGenerationService {
         guard payload.version == 1,
               payload.provider == ImageGenerationProvider.openAI.rawValue,
               let imageData = Data(base64Encoded: payload.image.data),
-              let image = UIImage(data: imageData) else {
+              let image = UIImage(data: imageData)?.decodedForDisplay() else {
             throw OpenAIWorkerImageError.invalidImage
         }
 

@@ -46,4 +46,11 @@ extension UIImage {
             draw(in: CGRect(origin: .zero, size: targetSize))
         }
     }
+
+    /// The same image with its bitmap already decoded. `UIImage(data:)` and `UIImage(contentsOfFile:)` decode
+    /// lazily, on the main thread, the first time the image is committed to the screen; on older phones under
+    /// memory pressure that decode took 2–3 s (Sentry App Hang HOMEAI-F). Call it OFF the main thread.
+    func decodedForDisplay() -> UIImage {
+        preparingForDisplay() ?? self
+    }
 }
