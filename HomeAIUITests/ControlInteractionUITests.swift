@@ -269,10 +269,12 @@ final class ControlInteractionUITests: XCTestCase {
             XCTAssertTrue(send.isHittable)
             XCTAssertLessThanOrEqual(field.frame.maxY, app.frame.maxY)
             let keyboard = app.keyboards.firstMatch
-            if keyboard.exists {
-                XCTAssertLessThanOrEqual(send.frame.maxY, keyboard.frame.minY + 2)
-                XCTAssertLessThanOrEqual(field.frame.maxY, keyboard.frame.minY + 2)
+            // On a real iPhone typeText briefly hides the software keyboard and brings it back afterwards; the panel
+            // follows it. Check the settled position rather than a frame caught in the middle of that hand-off.
+            let aboveKeyboard = NSPredicate { _, _ in
+                !keyboard.exists || (send.frame.maxY <= keyboard.frame.minY + 2 && field.frame.maxY <= keyboard.frame.minY + 2)
             }
+            expectation(for: aboveKeyboard, evaluatedWith: app); waitForExpectations(timeout: 10)
             capture("Ask-expanded-\(attempt)")
             let heading = app.staticTexts["Ask for a change"]
             XCTAssertTrue(heading.isHittable)
