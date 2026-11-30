@@ -83,8 +83,13 @@ final class ProFeatureSheetViewController: UIViewController, DSSheetContentMeasu
         benefitRows.forEach { $0.alpha = 0 }
     }
 
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
+    private var didRunEntrance = false
+
+    // Hero and benefits move in with the sheet instead of after it lands, and only once.
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        guard !didRunEntrance else { return }
+        didRunEntrance = true
         DS.Motion.enter(heroView, delay: 0, scale: 0.4, duration: 0.45, pop: true)
         benefitRows.sorted { $0.tag < $1.tag }.enumerated().forEach {
             DS.Motion.enter($1, delay: 0.15 + 0.06 * Double($0), dx: 16)

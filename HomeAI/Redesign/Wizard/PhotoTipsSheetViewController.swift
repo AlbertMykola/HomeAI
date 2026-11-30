@@ -85,8 +85,14 @@ final class PhotoTipsSheetViewController: UIViewController, DSSheetContentMeasur
         return (tips, examples, images, icons)
     }
 
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
+    private var didRunEntrance = false
+
+    // The tips used to start sliding in only after the sheet had landed (viewDidAppear), so the sheet came up
+    // half empty and filled in a second time; returning to it replayed that. They now move with the sheet, once.
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        guard !didRunEntrance else { return }
+        didRunEntrance = true
         tipRows.sorted { $0.tag < $1.tag }.enumerated().forEach {
             DS.Motion.enter($1, delay: 0.1 + Double($0) * 0.06, dx: 16)
         }

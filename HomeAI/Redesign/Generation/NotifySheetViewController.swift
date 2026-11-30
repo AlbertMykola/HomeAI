@@ -60,8 +60,13 @@ final class NotifySheetViewController: UIViewController {
         previewView.alpha = 0
     }
 
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
+    private var didRunEntrance = false
+
+    // The preview moves in with the sheet instead of after it lands, and only once.
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        guard !didRunEntrance else { return }
+        didRunEntrance = true
         DS.Motion.enter(previewView, delay: 0.1, dy: -14, scale: 0.94, duration: 0.35)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
             guard let bell = self?.bellIconView, !DS.Motion.reduceMotion else { return }

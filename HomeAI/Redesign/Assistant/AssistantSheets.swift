@@ -30,8 +30,13 @@ final class AssistantAttachSheetViewController: UIViewController {
         optionRows.forEach { $0.alpha = 0 }
     }
 
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
+    private var didRunEntrance = false
+
+    // Rows move in with the sheet instead of after it lands, and only once.
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        guard !didRunEntrance else { return }
+        didRunEntrance = true
         optionRows.sorted { $0.tag < $1.tag }.enumerated().forEach {
             DS.Motion.enter($1, delay: 0.05 * Double($0), dy: 10)
         }
