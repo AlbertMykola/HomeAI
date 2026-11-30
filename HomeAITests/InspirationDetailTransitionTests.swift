@@ -61,6 +61,8 @@ final class InspirationDetailTransitionTests: XCTestCase {
         window.overrideUserInterfaceStyle = .dark
         window.makeKeyAndVisible()
         defer { window.isHidden = true; AppQA.language = nil; AppQA.reduceMotion = nil }
+        // Wide windows (iPad, unfolded Duo) show the idea beside the feed instead of presenting it (869b971).
+        guard !DSWideLayout.isWide(window.bounds.width) else { throw XCTSkip("No card presentation in the split layout") }
         try await Task.sleep(nanoseconds: 1_000_000_000)
         let feed = try XCTUnwrap((tabs.selectedViewController as? UINavigationController)?.topViewController as? InspirationFeedViewController)
         let collection = try XCTUnwrap(descendants(feed.view).compactMap { $0 as? UICollectionView }.first)

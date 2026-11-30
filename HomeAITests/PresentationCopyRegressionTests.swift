@@ -35,7 +35,12 @@ final class PresentationCopyRegressionTests: XCTestCase {
                 default: keys = ["largeTitleLabel", "collectionView"]
                 }
                 let views = try keys.map { try XCTUnwrap(controller.value(forKey: $0) as? UIView) }
-                for view in views { XCTAssertEqual(view.alpha, 0, "\(screen) must be prepared before the first visible frame") }
+                // The assistant starts its entrance in viewWillAppear (84d88e5), so its views are either still hidden or already
+                // fading in from 0 (the model alpha is 1 while the opacity animation runs).
+                for view in views {
+                    let fadingIn = screen == "assistant" && !(view.layer.animationKeys() ?? []).isEmpty
+                    XCTAssertTrue(view.alpha == 0 || fadingIn, "\(screen) must be prepared before the first visible frame")
+                }
                 controller.endAppearanceTransition()
                 try await Task.sleep(nanoseconds: 1_500_000_000)
                 for view in views { XCTAssertEqual(view.alpha, 1) }

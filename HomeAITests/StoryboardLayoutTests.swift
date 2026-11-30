@@ -135,9 +135,19 @@ final class StoryboardLayoutTests: XCTestCase {
             let scroll = try XCTUnwrap(paywall.value(forKey: "contentScrollView") as? UIScrollView)
             let stack = try XCTUnwrap(paywall.value(forKey: "contentStack") as? UIStackView)
             let stage = try XCTUnwrap(paywall.value(forKey: "stageView") as? UIView)
-            XCTAssertGreaterThanOrEqual(stack.bounds.height, scroll.bounds.height - 1)
-            XCTAssertEqual(stack.bounds.width, scroll.bounds.width, accuracy: 1)
-            XCTAssertGreaterThan(stage.bounds.height, 100)
+            let state = "\(size) twoColumn=\(stage.isHidden) scroll=\(scroll.bounds.size) inset=\(scroll.contentInset) stack=\(stack.bounds.size) stage=\(stage.bounds.size)"
+            XCTAssertEqual(stack.bounds.width, scroll.bounds.width, accuracy: 1, state)
+            if stage.isHidden {
+                // Wide landscape uses the two-column layout (046a16a): the hero has its own column and the card,
+                // timeline and note sit right above the button (top inset) instead of filling the scroll view.
+                let wideHero = try XCTUnwrap(paywall.value(forKey: "wideHeroImageView") as? UIView)
+                XCTAssertFalse(wideHero.isHidden, state)
+                XCTAssertGreaterThan(wideHero.bounds.height, 100, state)
+                XCTAssertEqual(stack.bounds.height + scroll.contentInset.top, scroll.bounds.height, accuracy: 2, state)
+            } else {
+                XCTAssertGreaterThanOrEqual(stack.bounds.height, scroll.bounds.height - 1, state)
+                XCTAssertGreaterThan(stage.bounds.height, 100, state)
+            }
             let cta = try XCTUnwrap(paywall.value(forKey: "ctaButton") as? UIView)
             XCTAssertLessThanOrEqual(cta.frame.maxY, paywall.view.bounds.height)
             let timeline = try XCTUnwrap(paywall.value(forKey: "timelineView") as? UIView)

@@ -63,9 +63,15 @@ final class OnboardingUITests: XCTestCase {
         _ = assertHeroFillsPager("room")
         capture("O1-room")
         tap("onboarding.continue")
+        // bfe84ed: O2 is "own words", O3 is the tools carousel.
         waitForPage(1)
+        _ = assertHeroFillsPager("words")
+        XCTAssertTrue(app.staticTexts["Edit with your own words"].isHittable)
+        capture("O2-words")
+        tap("onboarding.continue")
+        waitForPage(2)
         XCTAssertTrue(app.staticTexts["One app, 11 AI tools"].isHittable)
-        capture("O2-tools")
+        capture("O3-tools")
         // The app's centre can fall on the pager's text panel on compact screens.
         // Exercise the carousel in the visible hero, then verify that it really moved.
         let hero = assertHeroFillsPager("tools")
@@ -76,19 +82,14 @@ final class OnboardingUITests: XCTestCase {
             .press(forDuration: 0.01,
                    thenDragTo: hero.coordinate(withNormalizedOffset: CGVector(dx: 0.28, dy: 0.28)),
                    withVelocity: .fast, thenHoldForDuration: 0)
-        waitForPage(1)
+        waitForPage(2)
         let floor = app.staticTexts["New floor"].firstMatch
         let moved = NSPredicate { _, _ in
             floor.exists && hero.frame.contains(floor.frame)
                 && (!walls.exists || walls.frame.midX < originalX - 20)
         }
         expectation(for: moved, evaluatedWith: app); waitForExpectations(timeout: 8)
-        capture("O2-tools-carousel-swiped")
-        tap("onboarding.continue")
-        waitForPage(2)
-        _ = assertHeroFillsPager("words")
-        waitForPage(2)
-        capture("O3-words")
+        capture("O3-tools-carousel-swiped")
         tap("onboarding.continue")
         waitForPage(3)
         XCTAssertTrue(app.staticTexts["What are we redesigning?"].isHittable)
@@ -147,9 +148,10 @@ final class OnboardingUITests: XCTestCase {
         capture("O2-animated")
         tap("onboarding.continue")
         capture("O3-animated")
-        app.swipeRight()
+        // O3's hero is the tools carousel, whose swipe has priority over the pager: swipe back on the text panel.
+        app.staticTexts["One app, 11 AI tools"].firstMatch.swipeRight()
         waitForPage(1)
-        XCTAssertTrue(app.staticTexts["One app, 11 AI tools"].isHittable)
+        XCTAssertTrue(app.staticTexts["Edit with your own words"].isHittable)
         tap("onboarding.continue")
         waitForPage(2)
         tap("onboarding.continue")

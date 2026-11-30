@@ -11,6 +11,10 @@ final class FullAppFlowTests: XCTestCase {
         app.launch()
     }
 
+    /// Wide windows (iPad, unfolded Duo) show Projects and Inspiration as master-detail (46cea3d, 869b971):
+    /// the detail opens beside the list, without Back/Close, and the tab bar stays.
+    private var isSplitLayout: Bool { app.windows.firstMatch.frame.width >= 600 }
+
     private func tap(_ identifier: String) {
         let elements = app.descendants(matching: .any).matching(identifier: identifier)
         let ready = NSPredicate { _, _ in elements.allElementsBoundByIndex.contains(where: \.isHittable) }
@@ -161,12 +165,14 @@ final class FullAppFlowTests: XCTestCase {
                 let project = app.collectionViews.cells.firstMatch
                 XCTAssertTrue(project.waitForExistence(timeout: 30)); project.tap()
                 XCTAssertTrue(app.buttons["didTapContinue:0"].waitForExistence(timeout: 30))
-                let hidden = NSPredicate { _, _ in
-                    let item = self.nativeTabItem(titles[2])
-                    return !item.exists || !item.isHittable
+                if !isSplitLayout {
+                    let hidden = NSPredicate { _, _ in
+                        let item = self.nativeTabItem(titles[2])
+                        return !item.exists || !item.isHittable
+                    }
+                    expectation(for: hidden, evaluatedWith: app); waitForExpectations(timeout: 30)
+                    tap("didTapBack:0")
                 }
-                expectation(for: hidden, evaluatedWith: app); waitForExpectations(timeout: 30)
-                tap("didTapBack:0")
                 let returned = NSPredicate { _, _ in
                     let item = self.nativeTabItem(titles[2])
                     return item.exists && item.isHittable
@@ -189,7 +195,7 @@ final class FullAppFlowTests: XCTestCase {
         app.collectionViews.cells.element(boundBy: 0).tap()
         XCTAssertTrue(app.buttons["didTapContinue:0"].waitForExistence(timeout: 8))
         capture("Flow-project-versions")
-        tap("didTapBack:0")
+        if !isSplitLayout { tap("didTapBack:0") }
         tapTab("Profile")
         tap("didTapRow:0") // Language
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Українська")).firstMatch.waitForExistence(timeout: 8))
@@ -219,6 +225,7 @@ final class FullAppFlowTests: XCTestCase {
                 XCTAssertTrue(cta.isHittable)
                 XCTAssertLessThanOrEqual(cta.frame.maxY, app.frame.maxY)
                 capture("Inspiration-detail-\(reduced ? "reduced-light" : "normal-dark")-\(attempt)")
+                if isSplitLayout { continue }
                 tap("didTapClose:0")
                 XCTAssertTrue(app.collectionViews.cells.firstMatch.waitForExistence(timeout: 8))
             }

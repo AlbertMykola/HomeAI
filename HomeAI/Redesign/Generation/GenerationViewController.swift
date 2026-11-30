@@ -45,6 +45,7 @@ final class GenerationViewController: UIViewController, DSWideLayoutFullWidth {
 
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
+        dsKeepBottomActionOffScreenEdge()
         let landscape = dsWantsWideLandscape && !isTabletop
         if layoutSwitch.set(unfolded: landscape) { navigationController?.view.setNeedsLayout() }
         failurePaneView?.isHidden = !landscape

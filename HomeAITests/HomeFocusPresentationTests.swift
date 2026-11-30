@@ -58,7 +58,8 @@ final class HomeFocusPresentationTests: XCTestCase {
                         XCTAssertEqual(control.accessibilityLabel, alternative.title, name)
                     }
                     for label in labels where label.accessibilityIdentifier?.hasPrefix("home.") == true {
-                        guard let text = label.text, !text.isEmpty else { continue }
+                        // Figma A/03/H1 hides the hero subtitle: only visible labels can be clipped.
+                        guard let text = label.text, !text.isEmpty, !label.isHidden else { continue }
                         if text.hasPrefix("home_hero_") { issues.append("\(name): untranslated \(text)") }
                         let probe = UILabel()
                         probe.numberOfLines = 0

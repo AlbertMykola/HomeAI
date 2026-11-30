@@ -47,7 +47,7 @@ final class GemeniPromptManagerTests: XCTestCase {
 
         let prompt = try manager.generatePromptText()
 
-        XCTAssertTrue(prompt.contains("Japanese garden"))
+        XCTAssertTrue(prompt.contains("Japanese Zen garden"))
         XCTAssertTrue(prompt.contains("property boundaries"))
         XCTAssertTrue(prompt.contains("substantial visible landscape transformation"))
         XCTAssertTrue(prompt.contains("Do NOT add text"))

@@ -547,7 +547,7 @@
                                                                 <color key="tintColor" red="0.4824" green="0.7686" blue="0.1020" alpha="1.000" colorSpace="custom" customColorSpace="sRGB" />
                                                                 <constraints>
                                                                     <constraint firstAttribute="width" constant="30" id="4290-366a-cb67" identifier="paywall.4290-366a-cb67" />
-                                                                    <constraint firstAttribute="height" constant="30" id="18bf-af5d-8c3b" identifier="paywall.18bf-af5d-8c3b" />
+                                                                    <constraint firstAttribute="height" constant="30" priority="999" id="18bf-af5d-8c3b" identifier="paywall.18bf-af5d-8c3b" />
                                                                 </constraints>
                                                             </imageView>
                                                         </subviews>

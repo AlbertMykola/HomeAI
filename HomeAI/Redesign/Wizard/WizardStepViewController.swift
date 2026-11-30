@@ -38,6 +38,7 @@ class WizardStepViewController: UIViewController, DSWideLayoutFullWidth {
 
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
+        dsKeepBottomActionOffScreenEdge()
         guard let pane = previewPaneView else { return }
         previewImageView?.image = session.photo
         refreshStyleCard()

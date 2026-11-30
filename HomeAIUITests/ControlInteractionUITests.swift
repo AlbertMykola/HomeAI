@@ -137,8 +137,8 @@ final class ControlInteractionUITests: XCTestCase {
         tap("didTapGenerate:0")
         XCTAssertTrue(app.buttons["didTapShare:0"].waitForExistence(timeout: 20))
         let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let dismiss = app.buttons.matching(NSPredicate(format: "label IN %@", ["Not Now", "Not now", "Не зараз"])).firstMatch
-        let systemDismiss = system.buttons.matching(NSPredicate(format: "label IN %@", ["Not Now", "Not now", "Не зараз"])).firstMatch
+        let dismiss = app.buttons.matching(NSPredicate(format: "label IN %@", ["Not Now", "Not now", "Не зараз", "Später"])).firstMatch
+        let systemDismiss = system.buttons.matching(NSPredicate(format: "label IN %@", ["Not Now", "Not now", "Не зараз", "Später"])).firstMatch
         let shown = NSPredicate { _, _ in dismiss.exists || systemDismiss.exists }
         expectation(for: shown, evaluatedWith: app); waitForExpectations(timeout: 12)
         let ready = NSPredicate { _, _ in
@@ -159,7 +159,8 @@ final class ControlInteractionUITests: XCTestCase {
                                    "-AppleLanguages", "(en)", "-AppleLocale", "en"]
             if pro { app.launchArguments.append("--qa-premium") }
             app.launch(); tapTab("Profile")
-            XCTAssertTrue(app.staticTexts["Profile"].firstMatch.waitForExistence(timeout: 8))
+            // Wait for the Profile rows: the large title text is not reliably exposed as a static text.
+            XCTAssertTrue(app.buttons["didTapRow:0"].waitForExistence(timeout: 8))
             if pro { XCTAssertFalse(app.buttons["didTapRow:3"].exists) }
             else { XCTAssertTrue(app.buttons["didTapRow:3"].exists) }
         }
@@ -320,10 +321,14 @@ final class ControlInteractionUITests: XCTestCase {
         let field = app.textViews.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap(); field.typeText("Warm oak, soft linen and warm evening light")
-        let customScroll = app.scrollViews.containing(.button, identifier: "didTapUse:0").firstMatch
-        waitForKeyboardViewport(in: customScroll)
-        reveal(app.buttons["didTapUse:0"], in: customScroll)
-        capture("Custom-style-keyboard-scroll")
+        // 02d541f: "Use this style" is pinned above the keyboard, outside the scroll content.
+        let use = app.buttons["didTapUse:0"]
+        let keyboard = app.keyboards.firstMatch
+        let aboveKeyboard = NSPredicate { _, _ in
+            use.exists && use.isHittable && (!keyboard.exists || use.frame.maxY <= keyboard.frame.minY + 1)
+        }
+        expectation(for: aboveKeyboard, evaluatedWith: app); waitForExpectations(timeout: 12)
+        capture("Custom-style-keyboard-cta")
         tap("didTapUse:0")
         let gone = NSPredicate { _, _ in !field.exists }
         expectation(for: gone, evaluatedWith: app); waitForExpectations(timeout: 10)

@@ -34,6 +34,15 @@ extension DSWideLayoutFullWidth {
 }
 
 extension UIViewController {
+    /// Home-button iPhones (SE 2/3) have no bottom safe area, so a CTA pinned to the safe area sat flush on the
+    /// screen edge. Keep it the same distance off the edge as the home indicator area elsewhere would.
+    /// Call from `viewWillLayoutSubviews`.
+    func dsKeepBottomActionOffScreenEdge() {
+        guard let window = view.window else { return }
+        let bottom: CGFloat = window.safeAreaInsets.bottom == 0 ? 16 : 0
+        if abs(additionalSafeAreaInsets.bottom - bottom) > 0.5 { additionalSafeAreaInsets.bottom = bottom }
+    }
+
     /// Call from `viewWillLayoutSubviews` of a container or full-screen controller.
     func dsApplyWideColumn(fullWidth: Bool = false, portraitColumn: CGFloat? = nil) {
         let inset = fullWidth ? 0 : DSWideLayout.columnInset(for: self, portraitColumn: portraitColumn)

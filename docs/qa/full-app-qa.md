@@ -141,3 +141,15 @@ Select these methods through repeated `run_matrix.py --test HomeAITests/Storyboa
 First-generation review state is isolated in the QA preferences suite. `--qa-system-review --qa-reset-review` enables a fresh native StoreKit prompt during the QA flow; ordinary fixtures record the request locally without presenting it. `FullAppBehaviorTests/testFirstGeneratedResultRequestsRatingOnceAcrossRelaunch` verifies that history, unrelated results, reopening and further generations cannot consume a second request. StoreKit controls actual production display: [Apple documentation](https://developer.apple.com/documentation/storekit/appstore/requestreview(in:)-1q8qs).
 
 Paywall content fills the scroll viewport with a preferred equal height so its illustration yields space to copy on phones and grows on tablets. The payment timeline uses the preceding row's bottom rather than a fixed offset; the due-today price group moves below its caption when their natural widths do not fit. Guidance and the affected service messages use storyboard-authored minimum heights measured after their own final label bounds arrive.
+
+## Dedicated QA run — 27–30.11.2026 (build 1.2.6, branch feature/new-year-home-v2)
+
+QA agents: `.claude/agents/rehomely-tester.md` and `rehomely-coder.md`, rules in `test-rules-rehomely.md` (adapted from Dictionary's test matrix). Devices: iPhone SE 3 (iOS 18.6), iPhone 18 Pro Max (iOS 27.0), iPad Pro 11 (iOS 27.0). Catalog: 72 states × en/uk/de/pl × light/dark = 576 combinations per device, scroll-content audit on.
+
+First run found two app defects and eleven tests that predated deliberate changes:
+
+- Paywall without a trial choice left an empty 24–48 pt gap: the hidden trial toggle kept its badge's required 30 pt height. Badge height priority is now 999 so the stack view collapses it (`PaywallPricingTests`).
+- On home-button iPhones (SE) the wizard/tool Generate button and the generation-failure actions sat flush on the screen edge (safe-area bottom 0). `dsKeepBottomActionOffScreenEdge()` adds a 16 pt bottom safe area there; notch devices are unchanged.
+- Tests updated to current behaviour: QA journal records `prompt_length` instead of the prompt; Japanese Zen garden descriptor (1cffb79); hidden Home hero subtitle (7fcddbd); assistant entrance starts in viewWillAppear (84d88e5); two-column landscape paywall (046a16a); onboarding order room → words → tools (bfe84ed); Describe-your-style CTA pinned above the keyboard (02d541f); iPad/unfolded Duo master-detail for Projects and Inspiration (46cea3d, 869b971); Profile rows instead of the title text; German system review-prompt button on the SE simulator.
+
+Final run: catalog 1,728 combinations with 0 issues; HomeAITests + HomeAIUITests 33 suites passed on all three devices (0 failures). `StoreKitLifecycleTests` was excluded: on iOS 27 simulators `Product.purchase()` in the local StoreKit session never returns (passes on iOS 18.6). Not verified: real generation, sandbox purchase, physical device, Duo fold.
